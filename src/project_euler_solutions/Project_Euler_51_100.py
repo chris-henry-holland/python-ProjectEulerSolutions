@@ -1599,6 +1599,7 @@ def xorDecryption(
 
 # Problem 60
 def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
+    # TODO- check
     """
     Solution to Project Euler #60
 
@@ -1625,18 +1626,21 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
 
     def primeCheck(num: int) -> int:
         return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+    
+    num = 2741431
+    print(num, primeCheck(num))
 
     best_sums = [0, 2]
     best_sets = [set(), {2}]
     rm_heaps = [[], []]
-    res = float("inf")
+    #res = (float("inf"), [])
     groups = {}
     available_grp_i = []
     group_membership = {}
     curr2 = base
     p_lst = SortedList()
     
-    for i2, p2 in enumerate(ps.endlessPrimeGenerator()):
+    for i2, p2 in enumerate(ps.primeGenerator()):
         #print(f"\ni2 = {i2}, p2 = {p2}, "
         #    f"group count = {len(groups)}, p_count = {len(p_lst)}")
         #print(f"best_sums = {best_sums}")
@@ -1649,12 +1653,15 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                 ub -= p
                 p += 2
                 while rm_heaps[j] and -rm_heaps[j][0][0] >= ub:
+                    #print(rm_heaps, group_membership)
                     grp_i = heapq.heappop(rm_heaps[j])[1]
                     if grp_i not in groups.keys() or\
                             len(groups[grp_i]) != j:
                         continue
                     group = groups.pop(grp_i)
+                    #print(group)
                     for p in group:
+                        #print(p, grp_i)
                         group_membership[p].remove(grp_i)
                         if not group_membership[p]:
                             group_membership.pop(p)
@@ -1668,7 +1675,7 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                     else: break
                 if rm_heaps[j]: finish = False
             if finish:
-                res = best_sums[-1]
+                #res = (best_sums[-1], [])
                 break
         if p2 >= curr2:
             curr2 *= base
@@ -1681,15 +1688,19 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                 continue
             edges.add(p1)
         p_lst.add(p2)
+        #group_membership.setdefault(p2, set())
+        for grp_i in group_membership.get(p2, set()):
+            groups[grp_i].remove(p2)
+        group_membership[p2] = set()
         if not edges:
             i = heapq.heappop(available_grp_i) if available_grp_i\
                     else len(groups)
-            group_membership[p2] = {i}
+            group_membership[p2].add(i)
             groups[i] = {p2}
             heapq.heappush(rm_heaps[1], (p2, i))
             continue
         seen_groups = set()
-        group_membership[p2] = set()
+        
         cnt = 0
         seen_connected = set()
         for p1 in edges:
@@ -1737,7 +1748,8 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                 heapq.heappush(rm_heaps[len(connected)],\
                         (-sum(connected), i2))
     #print(f"Time taken = {time.time() - since:.4f} seconds")
-    return res
+    print(best_sums, best_sets)
+    return best_sums[-1]
 
 # Problem 61
 def cyclicalFigurateNumbersSequences(
@@ -2758,9 +2770,9 @@ def totientMaximum(n_max: int=10 ** 6) -> int:
     where m is the largest integer such that this product is no
     larger than n_max.
     """
-    ps = PrimeSPFsieve()
+    ps = SimplePrimeSieve()
     curr = 1
-    for p in ps.endlessPrimeGenerator():
+    for p in ps.primeGenerator(p_max=n_max):
         nxt = curr * p
         if nxt > n_max: break
         curr = nxt
@@ -3745,7 +3757,7 @@ def primeSummations(
     while not isinstance(res, int):
         #print(f"start = {start}")
         end = start + batch_size
-        p_gen = ps.endlessPrimeGenerator()
+        p_gen = ps.primeGenerator()
         p = next(p_gen)
         if not dp:
             if p >= end:
@@ -5714,13 +5726,13 @@ def countPrimePowerNTuples(
     """
     #since = time.time()
     m = mx_pow
-    ps = PrimeSPFsieve()
+    ps = SimplePrimeSieve()
     curr = {0}
     for m in reversed(range(mn_pow, mx_pow + 1)):
         prev = curr
         curr = set()
         for num in prev:
-            for p in ps.endlessPrimeGenerator():
+            for p in ps.primeGenerator():
                 num2 = num + p ** m
                 if num2 > mx_sum: break
                 curr.add(num2)
@@ -8514,5 +8526,5 @@ def evaluateProjectEulerSolutions51to100(eval_nums: Optional[Set[int]]=None) -> 
 
 
 if __name__ == "__main__":
-    eval_nums = {51}
+    eval_nums = {87}
     evaluateProjectEulerSolutions51to100(eval_nums)
