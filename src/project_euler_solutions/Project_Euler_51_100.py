@@ -1627,14 +1627,14 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
     def primeCheck(num: int) -> int:
         return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
     
-    num = 2741431
-    print(num, primeCheck(num))
+    #num = 2741431
+    #print(num, primeCheck(num))
 
     best_sums = [0, 2]
     best_sets = [set(), {2}]
     rm_heaps = [[], []]
     #res = (float("inf"), [])
-    groups = {}
+    groups = []
     available_grp_i = []
     group_membership = {}
     curr2 = base
@@ -1645,6 +1645,7 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
         #    f"group count = {len(groups)}, p_count = {len(p_lst)}")
         #print(f"best_sums = {best_sums}")
         #print(f"best_sets = {best_sets}")
+        #print(p2, groups, group_membership)
         if len(best_sums) == n_pair + 1:
             p = p2
             ub = best_sums[-1]
@@ -1655,10 +1656,12 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                 while rm_heaps[j] and -rm_heaps[j][0][0] >= ub:
                     #print(rm_heaps, group_membership)
                     grp_i = heapq.heappop(rm_heaps[j])[1]
-                    if grp_i not in groups.keys() or\
-                            len(groups[grp_i]) != j:
+                    if grp_i >= len(groups) or len(groups[grp_i]) != j:
                         continue
-                    group = groups.pop(grp_i)
+                    group = groups[grp_i]
+                    groups[grp_i] = set()
+                    while groups and not groups[-1]:
+                        groups.pop()
                     #print(group)
                     for p in group:
                         #print(p, grp_i)
@@ -1666,11 +1669,11 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                         if not group_membership[p]:
                             group_membership.pop(p)
                             p_lst.remove(p)
-                    heapq.heappush(available_grp_i, grp_i)
+                    if grp_i < len(groups):
+                        heapq.heappush(available_grp_i, grp_i)
                 while rm_heaps[j]:
                     grp_i = rm_heaps[j][0][1]
-                    if grp_i not in groups.keys() or\
-                            len(groups[grp_i]) != j:
+                    if grp_i >= len(groups) or len(groups[grp_i]) != j:
                         heapq.heappop(rm_heaps[j])
                     else: break
                 if rm_heaps[j]: finish = False
@@ -1693,8 +1696,12 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
             groups[grp_i].remove(p2)
         group_membership[p2] = set()
         if not edges:
-            i = heapq.heappop(available_grp_i) if available_grp_i\
-                    else len(groups)
+            while available_grp_i:
+                i = heapq.heappop(available_grp_i)
+                if i < len(groups) and not groups[i]: break
+            else:
+                i = len(groups)
+                groups.append(set())
             group_membership[p2].add(i)
             groups[i] = {p2}
             heapq.heappush(rm_heaps[1], (p2, i))
@@ -1718,7 +1725,10 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                 if len(connected) == len(groups[i]):
                     if len(groups[i]) == n_pair - 1:
                         heapq.heappush(available_grp_i, i)
-                        group = groups.pop(i)
+                        group = groups[i]
+                        groups[i] = set()
+                        while groups and not groups[-1]:
+                            groups.pop()
                         for p in group:
                             group_membership[p].remove(i)
                             if not group_membership[p]:
@@ -1739,14 +1749,17 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                         best_sets[j] = set(group)
                         best_sums[j] = ans
                     continue
-                i2 = heapq.heappop(available_grp_i) if available_grp_i\
-                        else len(groups)
+                while available_grp_i:
+                    i2 = heapq.heappop(available_grp_i)
+                    if i2 < len(groups) and not groups[i2]: break
+                else:
+                    i2 = len(groups)
+                    groups.append(set())
                 connected.add(p2)
                 for p in connected:
                     group_membership[p].add(i2)
                 groups[i2] = connected
-                heapq.heappush(rm_heaps[len(connected)],\
-                        (-sum(connected), i2))
+                heapq.heappush(rm_heaps[len(connected)], (-sum(connected), i2))
     #print(f"Time taken = {time.time() - since:.4f} seconds")
     print(best_sums, best_sets)
     return best_sums[-1]
@@ -8526,5 +8539,5 @@ def evaluateProjectEulerSolutions51to100(eval_nums: Optional[Set[int]]=None) -> 
 
 
 if __name__ == "__main__":
-    eval_nums = {87}
+    eval_nums = {60}
     evaluateProjectEulerSolutions51to100(eval_nums)
