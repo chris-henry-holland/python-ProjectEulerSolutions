@@ -1622,7 +1622,7 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
     all the sets in the collection described above.
     """
     #since = time.time()
-    ps = SimplePrimeSieve()
+    ps = SimplePrimeSieve(prime_search_cycle_size_max=10 ** 6)
 
     def primeCheck(num: int) -> int:
         return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
@@ -1641,6 +1641,7 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
     p_lst = SortedList()
     
     for i2, p2 in enumerate(ps.primeGenerator()):
+        #print(p2)
         #print(f"\ni2 = {i2}, p2 = {p2}, "
         #    f"group count = {len(groups)}, p_count = {len(p_lst)}")
         #print(f"best_sums = {best_sums}")
@@ -1691,6 +1692,7 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                 continue
             edges.add(p1)
         p_lst.add(p2)
+        if p2 == 2741: print(p2, edges)
         #group_membership.setdefault(p2, set())
         for grp_i in group_membership.get(p2, set()):
             groups[grp_i].remove(p2)
