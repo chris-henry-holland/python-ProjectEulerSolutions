@@ -5806,7 +5806,7 @@ def smallestCathetusCommonToNRightAngledTriangles(n_common: int=47547) -> int:
     #since = time.time()
     pf = calculatePrimeFactorisation((n_common << 1) + 1)
     ps = PrimeSPFsieve()
-    pg = iter(ps.endlessPrimeGenerator())
+    pg = iter(ps.primeGenerator())
     p_facts = sorted(pf.keys(), reverse=True)
     res = next(pg) ** ((p_facts[0] + 1) >> 1)
     for _ in range(pf[p_facts[0]] - 1):
@@ -8770,6 +8770,16 @@ def numberTrianglePrimeTripletRowSum(
         ps = SimplePrimeSieve()
     #ps.extendSieve(min(10 ** 7, mx_num_sqrt))
 
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+
+    """
     memo = {}
     def primeCheck(num: int) -> bool:
         args = num
@@ -8778,24 +8788,24 @@ def numberTrianglePrimeTripletRowSum(
         # res = ps.isPrime(num, extend_sieve=False, extend_sieve_sqrt=False, use_miller_rabin_screening=True, n_miller_rabin_trials=3)
         memo[args] = res
         return res
-
+    """
     res = 0
     if row_num & 1:
         if start_idx & 1:
             num = start_idx
-            if primeCheck(num):
+            if primeTest(num):
                 num2 = num - row_num + 1
                 num3 = num + row_num + 1
                 num4 = num2 - row_num + 3
                 num5 = num3 + row_num + 1
                 num6 = num + 2
-                if (primeCheck(num2) and primeCheck(num3)) or\
-                        (primeCheck(num2) and (primeCheck(num4))) or\
-                        (primeCheck(num3) and (primeCheck(num5) or primeCheck(num6))):
+                if (primeTest(num2) and primeTest(num3)) or\
+                        (primeTest(num2) and (primeTest(num4))) or\
+                        (primeTest(num3) and (primeTest(num5) or primeTest(num6))):
                     res += num
         else:
             num = start_idx + 1
-            if primeCheck(num):
+            if primeTest(num):
                 num2 = num - row_num + 1
                 num3 = num + row_num - 1
                 num4 = num3 + 2
@@ -8804,68 +8814,68 @@ def numberTrianglePrimeTripletRowSum(
                 num7 = num3 + row_num - 1
                 num8 = num7 + 2
                 num9 = num + 2
-                if (primeCheck(num2) + primeCheck(num3) + primeCheck(num4) > 1) or\
-                        (primeCheck(num2) and (primeCheck(num5) or primeCheck(num6))) or\
-                        (primeCheck(num3) and primeCheck(num7)) or\
-                        (primeCheck(num4) and (primeCheck(num8) or primeCheck(num9))):
+                if (primeTest(num2) + primeTest(num3) + primeTest(num4) > 1) or\
+                        (primeTest(num2) and (primeTest(num5) or primeTest(num6))) or\
+                        (primeTest(num3) and primeTest(num7)) or\
+                        (primeTest(num4) and (primeTest(num8) or primeTest(num9))):
                     res += num
         for num in range(num + 2, end_idx - 2, 2):
-            if not primeCheck(num): continue
+            if not primeTest(num): continue
             num2 = num - row_num + 1
             num3 = num + row_num - 1
             num4 = num3 + 2
-            if (primeCheck(num2) + primeCheck(num3) + primeCheck(num4) > 1):
+            if (primeTest(num2) + primeTest(num3) + primeTest(num4) > 1):
                 res += num
                 continue
             num5 = num2 - row_num + 1
             num6 = num5 + 2
-            if primeCheck(num2) and (primeCheck(num5) or primeCheck(num6)):
+            if primeTest(num2) and (primeTest(num5) or primeTest(num6)):
                 res += num
                 continue
             num7 = num3 + row_num + 1
             num8 = num - 2
-            if primeCheck(num3) and (primeCheck(num7) or primeCheck(num8)):
+            if primeTest(num3) and (primeTest(num7) or primeTest(num8)):
                 res += num
                 continue
             num9 = num7 + 2
             num10 = num + 2
-            if primeCheck(num4) and (primeCheck(num9) or primeCheck(num10)):
+            if primeTest(num4) and (primeTest(num9) or primeTest(num10)):
                 res += num
                 continue
         num += 2
-        if not primeCheck(num): return res
+        if not primeTest(num): return res
         num2 = num - row_num + 1
         num3 = num + row_num - 1
         num4 = num3 + 2
-        if (primeCheck(num2) + primeCheck(num3) + primeCheck(num4) > 1):
+        if (primeTest(num2) + primeTest(num3) + primeTest(num4) > 1):
             return res + num
         num5 = num2 - row_num + 1
-        if primeCheck(num2) and primeCheck(num5):
+        if primeTest(num2) and primeTest(num5):
             return res + num
         num7 = num3 + row_num + 1
         num8 = num - 2
-        if primeCheck(num3) and (primeCheck(num7) or primeCheck(num8)):
+        if primeTest(num3) and (primeTest(num7) or primeTest(num8)):
             return res + num
         num9 = num7 + 2
         num10 = num + 2
-        if primeCheck(num4) and (primeCheck(num9) or primeCheck(num10)):
+        if primeTest(num4) and (primeTest(num9) or primeTest(num10)):
             return res + num
         return res
     if start_idx & 1:
         num = start_idx
-        if primeCheck(num):
+        if primeTest(num):
             num2 = num - row_num + 2
             num3 = num + row_num
             num4 = num2 - row_num + 2
             num5 = num3 + row_num + 2
             num6 = num + 2
-            if (primeCheck(num2) and primeCheck(num3)) or\
-                    (primeCheck(num2) and (primeCheck(num4) or primeCheck(num6))) or\
-                    (primeCheck(num3) and primeCheck(num5)):
+            if (primeTest(num2) and primeTest(num3)) or\
+                    (primeTest(num2) and (primeTest(num4) or primeTest(num6))) or\
+                    (primeTest(num3) and primeTest(num5)):
                 res += num
     else:
         num = start_idx + 1
-        if primeCheck(num):
+        if primeTest(num):
             num2 = num - row_num
             num3 = num2 + 2
             num4 = num + row_num
@@ -8874,66 +8884,66 @@ def numberTrianglePrimeTripletRowSum(
             num7 = num4 + row_num
             num8 = num7 + 2
             num9 = num + 2
-            if (primeCheck(num2) + primeCheck(num3) + primeCheck(num4) > 1) or\
-                    (primeCheck(num2) and primeCheck(num5)) or\
-                    (primeCheck(num3) and (primeCheck(num6) or primeCheck(num9))) or\
-                    (primeCheck(num4) and (primeCheck(num7) or primeCheck(num8))):
+            if (primeTest(num2) + primeTest(num3) + primeTest(num4) > 1) or\
+                    (primeTest(num2) and primeTest(num5)) or\
+                    (primeTest(num3) and (primeTest(num6) or primeTest(num9))) or\
+                    (primeTest(num4) and (primeTest(num7) or primeTest(num8))):
                 res += num
         num += 2
     for num in range(num + 2, end_idx - 2, 2):
-        if not primeCheck(num): continue
+        if not primeTest(num): continue
         num2 = num - row_num
         num3 = num2 + 2
         num4 = num + row_num
-        if (primeCheck(num2) + primeCheck(num3) + primeCheck(num4) > 1):
+        if (primeTest(num2) + primeTest(num3) + primeTest(num4) > 1):
             res += num
             continue
         num5 = num2 - row_num + 2
         num6 = num - 2
-        if primeCheck(num2) and (primeCheck(num5) or primeCheck(num6)):
+        if primeTest(num2) and (primeTest(num5) or primeTest(num6)):
             res += num
             continue
         num7 = num5 + 2
         num8 = num + 2
-        if primeCheck(num3) and (primeCheck(num7) or primeCheck(num8)):
+        if primeTest(num3) and (primeTest(num7) or primeTest(num8)):
             res += num
             continue
         num9 = num4 + row_num
         num10 = num9 + 2
-        if primeCheck(num4) and (primeCheck(num9) or primeCheck(num10)):
+        if primeTest(num4) and (primeTest(num9) or primeTest(num10)):
             res += num
             continue
     num += 2
-    if not primeCheck(num): return res
+    if not primeTest(num): return res
     if end_idx & 1:
         num2 = num - row_num
         num3 = num2 + 2
         num4 = num + row_num
-        if (primeCheck(num2) + primeCheck(num3) + primeCheck(num4) > 1):
+        if (primeTest(num2) + primeTest(num3) + primeTest(num4) > 1):
             return res + num
         num5 = num2 - row_num + 2
         num6 = num - 2
-        if primeCheck(num2) and (primeCheck(num5) or primeCheck(num6)):
+        if primeTest(num2) and (primeTest(num5) or primeTest(num6)):
             return res + num
         num8 = num + 2
-        if primeCheck(num3) and (primeCheck(num8)):
+        if primeTest(num3) and (primeTest(num8)):
             return res + num
         num9 = num4 + row_num
         num10 = num9 + 2
-        if primeCheck(num4) and (primeCheck(num9) or primeCheck(num10)):
+        if primeTest(num4) and (primeTest(num9) or primeTest(num10)):
             return res + num
         return res
     num2 = num - row_num
     num4 = num + row_num
-    if (primeCheck(num2) and primeCheck(num4)):
+    if (primeTest(num2) and primeTest(num4)):
         return res + num
     num5 = num2 - row_num + 2
     num6 = num - 2
-    if primeCheck(num2) and (primeCheck(num5) or primeCheck(num6)):
+    if primeTest(num2) and (primeTest(num5) or primeTest(num6)):
         return res + num
     num9 = num4 + row_num
     num10 = num9 + 2
-    if primeCheck(num4) and (primeCheck(num9) or primeCheck(num10)):
+    if primeTest(num4) and (primeTest(num9) or primeTest(num10)):
         return res + num
     return res
     
@@ -9707,7 +9717,7 @@ def squbeGenerator(
     rng_mult = 10
     
     curr_rng = [1, rng_mult]
-    p_gen = iter(ps.endlessPrimeGenerator())
+    p_gen = iter(ps.primeGenerator())
     p0 = next(p_gen)
     p_nxt = p0
     
@@ -9777,13 +9787,13 @@ def squbeGenerator(
 
 def isPrimeFree(
     num: int,
-    primeChecker: Callable[[int], bool],
+    primeTest: Callable[[int], bool],
     base: int=10,
 ) -> bool:
     """
     Assesses whether a strictly positive integer num is prime free
     when expressed in the chosen base, checking for prime status
-    using the functon primeChecker().
+    using the functon primeTest().
 
     A strictly positive integer is prime free in a given base if
     and only if it is not prime and when represented in the chosen base,
@@ -9796,7 +9806,7 @@ def isPrimeFree(
         Required positional:
         num (int): Strictly positive integer whose status as prime free
                 in the chosen base is being assessed.
-        primeChecker (function taking an integer as input and outputting
+        primeTest (function taking an integer as input and outputting
                 a boolean): The function used to check whether a given
                 strictly positive integer is prime. For a given strictly
                 positive integer as input, should returns True if that
@@ -9812,7 +9822,7 @@ def isPrimeFree(
     Boolean (bool), with the value True if num is prime free in the chosen
     base, otherwise False.
     """
-    if primeChecker(num): return False
+    if primeTest(num): return False
     num2 = num
     mult = 1
     while num2:
@@ -9820,11 +9830,11 @@ def isPrimeFree(
         #print(num2 == 0, d)
         for d2 in range(num2 == 0, d):
             #print(num + (d2 - d) * mult)
-            if primeChecker(num + (d2 - d) * mult): return False
+            if primeTest(num + (d2 - d) * mult): return False
         #print(d + 1, base)
         for d2 in range(d + 1, base):
             #print(num + (d2 - d) * mult)
-            if primeChecker(num + (d2 - d) * mult): return False
+            if primeTest(num + (d2 - d) * mult): return False
         mult *= base
     return True
 
@@ -9938,15 +9948,25 @@ def findNthPrimeProofSqubeWithSubstring(
     #since = time.time()
     ps = SimplePrimeSieve()
 
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+
+    """
     memo = {}
-    def primeChecker(num: int) -> bool:
+    def primeTest(num: int) -> bool:
         args = num
         if args in memo.keys(): return memo[args]
         res = ps.millerRabinPrimalityTest(num, n_trials=10)
         # res = ps.isPrime(num, extend_sieve=False, extend_sieve_sqrt=False, use_miller_rabin_screening=True, n_miller_rabin_trials=3)
         memo[args] = res
         return res
-
+    """
     count = 0
     p = []
     num2 = substr_num
@@ -9963,7 +9983,7 @@ def findNthPrimeProofSqubeWithSubstring(
     found = False
     for num in squbeGenerator(ps=ps, filter_func=squbeFilterFunction):
         #print(num)
-        if not isPrimeFree(num, primeChecker, base=base): continue
+        if not isPrimeFree(num, primeTest, base=base): continue
         count += 1
         print(count, num)
         if count == n:
@@ -10272,5 +10292,5 @@ def evaluateProjectEulerSolutions151to200(eval_nums: Optional[Set[int]]=None) ->
     return
 
 if __name__ == "__main__":
-    eval_nums = {195}
+    eval_nums = {200}
     evaluateProjectEulerSolutions151to200(eval_nums)

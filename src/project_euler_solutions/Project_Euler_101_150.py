@@ -1441,7 +1441,7 @@ def diophantineReciprocals(min_n_solutions: int=1001) -> int:
         n_p += 1
     p_lst = []
     ps = SimplePrimeSieve()
-    p_gen = ps.endlessPrimeGenerator()
+    p_gen = ps.primeGenerator()
     for i in range(n_p):
         p_lst.append(next(p_gen))
     curr_best = [float("inf")]
@@ -1721,14 +1721,25 @@ def mostRepeatDigitPrimes(
     """
     
     if ps is None: ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+
+    
     
     for n_rpt in reversed(range(n_dig + 1)):
         p_lst = []
         for num in digitCountIntegerGenerator(n_dig, rpt_dig,\
                 n_rpt, base=base):
-            if primeCheck(num):
+            if primeTest(num):
                 p_lst.append(num)
         if p_lst: break
     return (sorted(p_lst), n_rpt)
@@ -2231,8 +2242,17 @@ def pandigitalPrimeSets(base: int=10) -> int:
     """
     #since = time.time()
     ps = SimplePrimeSieve()#isqrt(base ** base))
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
     res = [0]
     def recur(nums: Tuple[int], i: int=0, prev: int=0, prev_n_dig: int=0) -> None:
         n = len(nums)
@@ -2248,21 +2268,21 @@ def pandigitalPrimeSets(base: int=10) -> int:
         if n - i2 >= i2 - i:
             #if i2 > i + 1 and nums[i2 - 1] not in disallowed_last and\
             #        ps.isPrime(num):
-            if i2 > i and primeCheck(num):
+            if i2 > i and primeTest(num):
                 #print(num)
                 recur(nums, i=i2, prev=num, prev_n_dig=i2 - i)
             i3 = i + ((n - i) >> 1)
             for i2 in range(i2, i3):
                 num = num * base + nums[i2]
                 #if nums[i2] not in disallowed_last and ps.isPrime(num):
-                if primeCheck(num):
+                if primeTest(num):
                     #print(num)
                     recur(nums, i=i2 + 1, prev=num, prev_n_dig=i2 - i + 1)
         else: i3 = i2
         for i3 in range(i3, n):
             num = num * base + nums[i3]
         #if num > prev and ps.isPrime(num): print(num)
-        res[0] += (num > prev) and primeCheck(num)
+        res[0] += (num > prev) and primeTest(num)
         return
     
     disallowed_last = {x for x in range(1, base) if gcd(base, x) != 1}
@@ -2270,7 +2290,7 @@ def pandigitalPrimeSets(base: int=10) -> int:
         if perm[-1] in disallowed_last: continue
         recur(perm)
         #print(perm, res)
-    res[0] += all(primeCheck(x) for x in range(1, base))
+    res[0] += all(primeTest(x) for x in range(1, base))
     #print(f"Time taken = {time.time() - since:.4f} seconds")
     return res[0]
 
@@ -3391,21 +3411,30 @@ def hexagonalLayerPrimeDifferenceCountIs3(
     #num = findHexagonalCorner(layer, idx)
 
     if ps is None: ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
 
-    if not primeCheck(layer * 6 - 1):
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+
+    if not primeTest(layer * 6 - 1):
         return []
     diffs = [
         (6 * layer + 1, 12 * layer + 5),
         (12 * layer - 7, 6 * layer + 5)
     ]
     res = []
-    if primeCheck(6 * layer + 1) and primeCheck(12 * layer + 5):
+    if primeTest(6 * layer + 1) and primeTest(12 * layer + 5):
         #print(layer, 0)
         res.append(3 * layer * (layer - 1) + 2)
     
-    if primeCheck(6 * layer + 5) and primeCheck(12 * layer - 7):
+    if primeTest(6 * layer + 5) and primeTest(12 * layer - 7):
         #print(layer, 1)
         res.append(3 * layer * (layer + 1) + 1)
     
@@ -3715,7 +3744,7 @@ def compositesWithPrimeRepunitProperty(n_smallest: int, base: int=10) -> List[in
     """
 
     ps = SimplePrimeSieve()
-    p_gen = ps.endlessPrimeGenerator()
+    p_gen = ps.primeGenerator()
     p0 = 2
     res = []
     for p in p_gen:
@@ -3895,19 +3924,28 @@ def findPrimeCubePartnerships(p_max: int) -> List[Tuple[int, int]]:
     as a (p, n) solution pair for each such value of d.
     """
     ps = SimplePrimeSieve()#n_max=isqrt(p_max))#n_max=12 * n_max)
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+    
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
     res = []
     for d in range(1, isqrt((4 * p_max - 1) // 3) + 1, 2):
         p, r = divmod(3 * d ** 2 + 1, 4)
-        if not r and primeCheck(p):
+        if not r and primeTest(p):
             res.append((p, ((d - 1) // 2) ** 3))
     #print(res)
     return sorted(res)
     """
     ps = PrimeSPFsieve()
     res = []
-    for p in ps.endlessPrimeGenerator():
+    for p in ps.primeGenerator():
         if p > n_max: break
         q, r = divmod(4 * p - 1, 3)
         if r: continue
@@ -3986,7 +4024,7 @@ def repunitPrimeFactors(n_ones: int, n_p: int, base: int=10) -> List[int]:
     ps = PrimeSPFsieve(base)
     base_facts = ps.primeFactors(base)
     mx_base_fact = max(base_facts)
-    p_gen = ps.endlessPrimeGenerator()
+    p_gen = ps.primeGenerator()
     #print(format(n_ones, "b"))
 
     def pDividesRepunit(n_ones: int, p: int, base: int=10) -> bool:
@@ -4109,9 +4147,9 @@ def repunitPowBaseNonFactors(p_max: int, base: int=10) -> List[int]:
     ps = PrimeSPFsieve()
     base_facts = set(ps.primeFactors(base))
     res = []
-    for p in ps.endlessPrimeGenerator():
-        if p > p_max: break
-        elif p in base_facts:
+    for p in ps.primeGenerator(p_max=p_max):
+        #if p > p_max: break
+        if p in base_facts:
             res.append(p)
             continue
         #cycle_len = len(repunitDivisorCycle(p, base=base))
@@ -4354,7 +4392,7 @@ def primePairConnectionsSum(p1_min: int=5, p1_max: int=1_000_000, base: int=10) 
         #print(f"Time taken = {time.time() - since:.4f} seconds")
         return 0
     ps = SimplePrimeSieve()
-    p_gen = ps.endlessPrimeGenerator()
+    p_gen = ps.primeGenerator()
     
     for p in p_gen:
         if p >= p1_min: break
@@ -6405,8 +6443,17 @@ def investigatingAPrimePatternList(n_max: int=150 * 10 ** 6 - 1, add_nums: List[
     # Try to make more efficient
     #ps = PrimeSPFsieve(min(10 ** 6, n_max))
     ps = SimplePrimeSieve(min(10 ** 6, n_max))
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+    
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
     
     add_nums_set = set(add_nums)
     mx_add = max(add_nums)
@@ -6456,7 +6503,7 @@ def investigatingAPrimePatternList(n_max: int=150 * 10 ** 6 - 1, add_nums: List[
         #print(f"num = {num}, num_sq = {num_sq}")
         for num2 in range(min(add_nums), max(add_nums) + 1):
             #print(num2, ps.isPrime(num_sq + num2), (num2 in add_nums_set))
-            if primeCheck(num_sq + num2) != (num2 in add_nums_set): break
+            if primeTest(num_sq + num2) != (num2 in add_nums_set): break
         else:
             res.append(num)
             #print(num)
@@ -6469,15 +6516,15 @@ def investigatingAPrimePatternList(n_max: int=150 * 10 ** 6 - 1, add_nums: List[
             elif num > n_max: break
             num_sq = num ** 2
             for num2 in add_nums:
-                if not primeCheck(num_sq + num2):#ps.millerRabinPrimalityTest(num_sq + num2, n_trials=1):
+                if not primeTest(num_sq + num2):#ps.millerRabinPrimalityTest(num_sq + num2, n_trials=1):
                     break
             else:
                 for num2 in add_nums:
-                    if not primeCheck(num_sq + num2):#ps.isPrime(num_sq + num2, use_miller_rabin_screening=False):
+                    if not primeTest(num_sq + num2):#ps.isPrime(num_sq + num2, use_miller_rabin_screening=False):
                         break
                 else:
                     for num2 in neg_chk_set:
-                        if primeCheck(num_sq + num2):#ps.isPrime(num_sq + num2, use_miller_rabin_screening=True, n_miller_rabin_trials=3):
+                        if primeTest(num_sq + num2):#ps.isPrime(num_sq + num2, use_miller_rabin_screening=True, n_miller_rabin_trials=3):
                             break
                     else:
                         res.append(num)
@@ -7805,5 +7852,5 @@ def evaluateProjectEulerSolutions101to150(eval_nums: Optional[Set[int]]=None) ->
 
 
 if __name__ == "__main__":
-    eval_nums = {144}
+    eval_nums = {134}
     evaluateProjectEulerSolutions101to150(eval_nums)
