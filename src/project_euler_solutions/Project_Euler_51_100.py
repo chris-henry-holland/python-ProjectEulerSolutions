@@ -1692,7 +1692,7 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
                 continue
             edges.add(p1)
         p_lst.add(p2)
-        if p2 == 2741: print(p2, edges)
+        #if p2 == 2741: print(p2, edges)
         #group_membership.setdefault(p2, set())
         for grp_i in group_membership.get(p2, set()):
             groups[grp_i].remove(p2)
