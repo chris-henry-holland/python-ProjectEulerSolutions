@@ -1418,6 +1418,7 @@ def fleaCircusExpectedNumberOfUnoccupiedSquaresFloatFromFraction(
 def primesOfTotientChainLengthSum(
     p_max: int=4 * 10 ** 7 - 1,
     chain_len: int=25,
+    ps: Optional[PrimeSPFsieve]=None,
 ) -> int:
     """
     Solution to Project Euler #214
@@ -1457,6 +1458,12 @@ def primesOfTotientChainLengthSum(
                 chain length that primes included in the
                 sum should have.
             Default: 25
+        ps (PrimeSPFsieve object or None): If given, a
+                prime sieve object used to find the smallest
+                prime factor of different integers.
+                If not given or given as None, a new
+                PrimeSPFsieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the sum of primes no grater than p_max
@@ -1467,7 +1474,7 @@ def primesOfTotientChainLengthSum(
     """
     # It appear that for chain lengths len no less than 2, the largest integer
     # with that chain length is 2 * 3 ** (len - 2). Can this be proved?
-    ps = PrimeSPFsieve(p_max)
+    if ps is None: ps = PrimeSPFsieve(n_max=p_max)
     print("calculated prime sieve")
     totient_vals = [0, 1, 2]
     totient_lens = [0, 1, 2]
@@ -1623,14 +1630,19 @@ def countPrimesOneLessThanTwiceASquareBruteForce(
     # Review- look into the more efficient methods as outlined in
     # the PDF document accompanying the problem.
     ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> bool:
-        res = ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)
-        return res[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
 
     res = 0
     for num in range(2, n_max + 1):
         if not num % 10000: print(num)
-        res += primeCheck(2 * num ** 2 - 1)
+        res += primeTest(2 * num ** 2 - 1)
     return res
 
 # Problem 217
@@ -3354,15 +3366,21 @@ def fourSquaresRepresentationCountSpecialised(
     # to either prime or unit values of k allowed.
 
     ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> bool:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
 
     p_prods = SortedSet()
     res = 0
     for num in range(0, num_max, 168):
         for r in (1, 25, 121):
             p = num + r
-            b = primeCheck(p)
+            b = primeTest(p)
             #print(p, b)
             if not b: continue
             add_set = {p}
@@ -3933,7 +3951,7 @@ def circleInscribedSquareSideLengthWithLatticePointCount(
     print(p_pow_opts)
 
     ps = SimplePrimeSieve()
-    p_gen = iter(ps.endlessPrimeGenerator())
+    p_gen = iter(ps.primeGenerator())
     
     p_r1_lst = []
     p_other_lst = []
@@ -4098,7 +4116,7 @@ def semiDivisibleNumberCount(n_max: int=999966663333) -> int:
     #sqrt_max = isqrt(n_max - 1) + 1
     #print(f"sqrt_max = {sqrt_max}")
     ps = SimplePrimeSieve()
-    p_gen = iter(ps.endlessPrimeGenerator())
+    p_gen = iter(ps.primeGenerator())
 
 
     def singleDivisibleCount(p1: int, p2: int, mn: int, mx: int) -> int:
@@ -5526,7 +5544,9 @@ def topDiceSumCombinations(
     return res
 
 # Problem 241
-def divisorFunction(num: int) -> int:
+def divisorFunction(
+    num: int,
+) -> int:
     """
     For a strictly positive integer num calculates the
     divisor function value.
@@ -5552,6 +5572,7 @@ def divisorFunction(num: int) -> int:
 
 def halfIntegerPerfectionQuotients(
     n_max: int=10 ** 18,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> List[int]:
     """
     Calculates the strictly positive integers no greater
@@ -5572,6 +5593,12 @@ def halfIntegerPerfectionQuotients(
                 inclusive upper bound for integers that
                 may be included in the result.
             Default: 10 ** 18
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes and calculate prime factorisations.
+                If not given or given as None, a PrimeSPFsieve
+                is created for this purpose.
+            Default: None
     
     Returns:
     List of integers (int) giving every strictly positive
@@ -5588,8 +5615,11 @@ def halfIntegerPerfectionQuotients(
     if n_max < 2: return []
 
     p_max = 400
-    ps = SimplePrimeSieve()
-    p_gen = iter(ps.endlessPrimeGenerator())
+    if ps is None: ps = PrimeSPFsieve(sieve_max=10 ** 5)
+    p_gen = iter(ps.primeGenerator())
+
+    def primeFactorisation(num: int) -> int:
+        return ps.primeFactorisation(num)
     """
     p_lst = []
     p_dict = {}
@@ -5608,7 +5638,7 @@ def halfIntegerPerfectionQuotients(
             num *= p
             if num > n_max: break
             sigma = (p ** (exp + 1) - 1) // (p - 1)
-            sigma_pf = calculatePrimeFactorisation(sigma)
+            sigma_pf = primeFactorisation(sigma)
             p_pows_sigma[-1].append((num, exp, sigma, sigma_pf))
         return
     """
@@ -5617,7 +5647,7 @@ def halfIntegerPerfectionQuotients(
         args = (p, exp)
         if args in memo.keys(): return memo[args]
         sigma = (p ** (exp + 1) - 1) // (p - 1)
-        res = calculatePrimeFactorisation(sigma)
+        res = primeFactorisation(sigma)
         memo[args] = res
         return res
     
@@ -5641,7 +5671,7 @@ def halfIntegerPerfectionQuotients(
         
     def search(n_max: int, numerator: int) -> List[int]:
         res = []
-        numer_pf = calculatePrimeFactorisation(numerator)
+        numer_pf = primeFactorisation(numerator)
 
         def recur(p_idx: int, curr: int, target_ratio: CustomFraction) -> None:
             #print(p_idx, curr, nonzero_cnt, bal)
@@ -5802,7 +5832,7 @@ def halfIntegerPerfectionQuotients(
     for num in range(2, n_max + 1, 2):
         sigma = divisorFunction(num)
         if sigma % num and not 2 * sigma % num:
-            print(num, sigma, CustomFraction(sigma, num), calculatePrimeFactorisation(num))
+            print(num, sigma, CustomFraction(sigma, num), primeFactorisation(num))
             res += num
     return res
     """
@@ -5931,6 +5961,7 @@ def oddTripletsCount(n_max: int=10 ** 12) -> int:
 # Problem 243
 def smallestDenominatorWithSmallerResilience(
     resilience_upper_bound: CustomFraction=CustomFraction(15499, 94744),
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
     """
     Solution to Project Euler #243
@@ -5957,6 +5988,11 @@ def smallestDenominatorWithSmallerResilience(
                 number giving the exclusive upper bound for the
                 resilience of the returned integer.
             Default: CustomFraction(15499, 94744) (15499 / 94744)
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the smallest strictly positive integer
@@ -5968,8 +6004,9 @@ def smallestDenominatorWithSmallerResilience(
     def testResilience(num: int, sigma: int) -> bool:
         return sigma * resilience_upper_bound.denominator < (num - 1) * resilience_upper_bound.numerator
 
-    ps = SimplePrimeSieve()
-    p_gen = iter(ps.endlessPrimeGenerator())
+    #ps = SimplePrimeSieve()
+    if ps is None: ps = SimplePrimeSieve()
+    p_gen = iter(ps.primeGenerator())
     ub = 1
     p_lst = []
     sigma = 1
@@ -6301,7 +6338,10 @@ def sliderPuzzleShortestPathsChecksumValue(
     #return res
 
 # Problem 245
-def compositeCoresilienceAReciprocalSum(n_max: int=2 * 10 ** 11) -> int:
+def compositeCoresilienceAReciprocalSum(
+    n_max: int=2 * 10 ** 11,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #245
 
@@ -6326,6 +6366,12 @@ def compositeCoresilienceAReciprocalSum(n_max: int=2 * 10 ** 11) -> int:
                 inclusive upper bound for the integers considered
                 for inclusion in the sum.
             Default: 2 * 10 ** 11
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes and check whether integers are primes.
+                If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the sum of all composite integers between
@@ -6334,23 +6380,29 @@ def compositeCoresilienceAReciprocalSum(n_max: int=2 * 10 ** 11) -> int:
     Outline of rationale:
     TODO
     """
-    ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> bool:
-        res = ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)
-        return res[0]
+    if ps is None:
+        ps = SimplePrimeSieve()
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
 
-    def eulerTotientFunction(pf: Dict[int, int]) -> int:
-        res = 1
-        for p, f in pf.items():
-            res *= p - 1
-            res *= p ** (f - 1)
-        return res
+    #def eulerTotientFunction(pf: Dict[int, int]) -> int:
+    #    res = 1
+    #    for p, f in pf.items():
+    #        res *= p - 1
+    #        res *= p ** (f - 1)
+    #    return res
     
     #p_mx = isqrt(n_max)
     #p_mx0 = isqrt(n_max)
     res = 0
     #found = []
-    for p in ps.endlessPrimeGenerator():
+    for p in ps.primeGenerator():
         num = p ** 2 - p + 1
         #if num > n_max: break
         fact_mn = 2 * p - 1
@@ -6358,7 +6410,7 @@ def compositeCoresilienceAReciprocalSum(n_max: int=2 * 10 ** 11) -> int:
         if fact_mx < fact_mn: break
         for fact in calculateFactorsInRange(num, fact_min=fact_mn, fact_max=fact_mx):
             q = fact - p + 1
-            if p == q or not primeCheck(q): continue
+            if p == q or not primeTest(q): continue
             #print(p, q, p * q)
             res += p * q
             #found.append(p * q)
@@ -6381,7 +6433,7 @@ def compositeCoresilienceAReciprocalSum(n_max: int=2 * 10 ** 11) -> int:
                     p, r = divmod(fact - phi, num - phi)
                     #if num == ref:
                     #    print(num, fact, p, r)
-                    if r or not primeCheck(p): continue
+                    if r or not primeTest(p): continue
                     ans = num * p
                     phi2 = phi * (p - 1)
                     if (ans - 1) % (ans - phi2): continue
@@ -6415,7 +6467,7 @@ def compositeCoresilienceAReciprocalSum(n_max: int=2 * 10 ** 11) -> int:
                 p, r = divmod(fact - phi, num - phi)
                 #if num == ref:
                 #    print(num, fact, p, r)
-                if r or not primeCheck(p): continue
+                if r or not primeTest(p): continue
                 ans = num * p
                 phi2 = phi * (p - 1)
                 if (ans - 1) % (ans - phi2): continue
@@ -6430,7 +6482,7 @@ def compositeCoresilienceAReciprocalSum(n_max: int=2 * 10 ** 11) -> int:
                 p, r = divmod(mult - phi, num - phi)
                 if num == ref:
                     print(num, mult, p, r)
-                if r or not primeCheck(p): continue
+                if r or not primeTest(p): continue
                 ans = num * p
                 phi2 = phi * (p - 1)
                 if (ans - 1) % (ans - phi2): continue
@@ -6472,7 +6524,7 @@ def compositeCoresilienceAReciprocalSum(n_max: int=2 * 10 ** 11) -> int:
     res = 0
     coresilience_dict = {}
     for num in range(4, 5 * 10 ** 6 + 1):
-        if primeCheck(num): continue
+        if primeTest(num): continue
         pf = calculatePrimeFactorisation(num)
         phi = eulerTotientFunction(pf)
         coresilience = CustomFraction(num - phi, num - 1)
@@ -6755,12 +6807,17 @@ def numbersWithEulerTotientFunctionNFactorial(n: int) -> List[int]:
     """
 
     ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> bool:
-        res = ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)
-        return res[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
     
     #for num in range(1, 30):
-    #    print(num, primeCheck(num))
+    #    print(num, primeTest(num))
 
     factorial_pf = factorialPrimeFactorisation(n)
     #print(factorial_pf)
@@ -6784,7 +6841,7 @@ def numbersWithEulerTotientFunctionNFactorial(n: int) -> List[int]:
             p1 = num + 1
             
             #if num == 66530: print("here")
-            if not primeCheck(p1):
+            if not primeTest(p1):
                 return
             #if num > 5 * 10 ** 4:
             #    print(num, p1)
@@ -6888,6 +6945,7 @@ def mthSmallestNumbersWithEulerTotientFunctionNFactorial(
 def primeSumsetSums(
     p_max: int=4999,
     res_md: Optional[int]=10 ** 16,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
     """
     Solution to Project Euler #249
@@ -6910,6 +6968,12 @@ def primeSumsetSums(
                 returned result is to be taken. Otherwise, the
                 total itself is returned.
             Default: 10 ** 16
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes and check whether integers are primes.
+                If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
 
     Returns:
     Integer (int) giving the number of subsets of the set of all
@@ -6921,14 +6985,21 @@ def primeSumsetSums(
     Outline of rationale:
     TODO
     """
-    ps = SimplePrimeSieve(n_max=p_max)
-    def primeCheck(num: int) -> bool:
-        res = ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)
-        return res[0]
+    if ps is None: ps = SimplePrimeSieve()
+    #ps = SimplePrimeSieve(n_max=p_max)
+    ps.extendSieve(p_max)
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
 
     curr = SortedDict({0: 1})
-    for p in ps.endlessPrimeGenerator():
-        if p > p_max: break
+    for p in ps.primeGenerator(p_max=p_max):
+        #if p > p_max: break
         print(p, len(curr))
         for num_neg in list(curr.keys()):
             f = curr[num_neg]
@@ -6938,7 +7009,7 @@ def primeSumsetSums(
     #print(curr)
     res = 0
     for num_neg, f in curr.items():
-        if primeCheck(-num_neg):
+        if primeTest(-num_neg):
             res += f
             if res_md is not None: res %= res_md
     return res
@@ -7290,12 +7361,12 @@ def evaluateProjectEulerSolutions201to250(eval_nums: Optional[Set[int]]=None) ->
         print(f"Solution to Project Euler #249 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 250 in eval_nums:
-        since = time.time() 
+        since = time.time()
         res = numberToItsOwnPowerSubsetDivisibleByNumberCount(n_max=250250, div=250, res_md=10 ** 16)
         print(f"Solution to Project Euler #250 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     #print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {250}
+    eval_nums = {241}
     evaluateProjectEulerSolutions201to250(eval_nums)
