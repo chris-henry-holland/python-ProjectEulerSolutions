@@ -40,6 +40,7 @@ from algorithms.Pythagorean_triple_generators import pythagoreanTripleGeneratorB
 # Problem 251
 def cardanoTripletGeneratorBySum(
     sum_max: Optional[int]=None,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> Generator[Tuple[int, Tuple[int, int, int]], None, None]:
     """
     Generator iterating over the Cardano Triplets in increasing order
@@ -65,6 +66,12 @@ def cardanoTripletGeneratorBySum(
                 Note that if this is not given or given as None,
                 the generator does not of itself terminate.
             Default: None
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes and calculate prime factorisations.
+                If not given or given as None, a PrimeSPFsieve
+                is created for this purpose.
+            Default: None
     
     Yields:
     3-tuple of integers representing a Cardano Triplet. These are
@@ -86,7 +93,7 @@ def cardanoTripletGeneratorBySum(
     Outline of rationale:
     TODO
     """
-    ps = PrimeSPFsieve()
+    if ps is None: ps = PrimeSPFsieve()
     h = []
     for k in itertools.count(1):
         #rt1 = isqrt(8 * k - 3)
@@ -106,9 +113,10 @@ def cardanoTripletGeneratorBySum(
 
         non_sq = (8 * k - 3)
         num = non_sq
-        for p in ps.endlessPrimeGenerator():
+        p_mx = isqrt(num)
+        for p in ps.primeGenerator(p_max=p_mx):
             p_sq = p * p
-            if p_sq > num: break
+            #if p_sq > num: break
             num2, r = divmod(num, p_sq)
             while not r:
                 num = num2
@@ -147,7 +155,10 @@ def cardanoTripletGeneratorBySum(
     while h: yield heapq.heappop(h)
     return
 
-def cardanoTripletCount(sum_max: int=11 * 10 ** 7) -> int:
+def cardanoTripletCount(
+    sum_max: int=11 * 10 ** 7,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #251
 
@@ -164,6 +175,12 @@ def cardanoTripletCount(sum_max: int=11 * 10 ** 7) -> int:
         sum_max (int): The inclusive upper bound on the sum of
                 Cardano Triplets included in the count.
             Default: 11 * 10 ** 7
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes and calculate prime factorisations.
+                If not given or given as None, a PrimeSPFsieve
+                is created for this purpose.
+            Default: None
     
     Yields:
     Integer (int) giving the number of Cardano Triplets for which
@@ -174,8 +191,8 @@ def cardanoTripletCount(sum_max: int=11 * 10 ** 7) -> int:
     TODO
     """
     # Review- Try to make faster
-    ps = PrimeSPFsieve()
-    h = []
+    if ps is None: ps = PrimeSPFsieve()
+    #h = []
     res = 0
     for k in itertools.count(1):
         #rt1 = isqrt(8 * k - 3)
@@ -192,9 +209,10 @@ def cardanoTripletCount(sum_max: int=11 * 10 ** 7) -> int:
 
         non_sq = (8 * k - 3)
         num = non_sq
-        for p in ps.endlessPrimeGenerator():
+        p_mx = isqrt(num)
+        for p in ps.primeGenerator(p_max=p_mx):
             p_sq = p * p
-            if p_sq > num: break
+            #if p_sq > num: break
             num2, r = divmod(num, p_sq)
             while not r:
                 num = num2
@@ -1859,6 +1877,11 @@ def integersWithAtLeastNFactorsPrimeFactorisationsGenerator(
         n_factors (int): Non-negative integer giving the inclusive
                 lower bound on the number of distinct factors the
                 values yielded must have.
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
 
     Yields:
     2-tuple whose index 0 contains a strictly positive integer
@@ -1874,16 +1897,17 @@ def integersWithAtLeastNFactorsPrimeFactorisationsGenerator(
     TODO
     """
     # Review- try to make faster.
-    ps = SimplePrimeSieve()
+    if ps is None: ps = SimplePrimeSieve()
 
     def numbersWithExactlyNPrimeFactorsWithLargestPrimeGenerator(
         largest_prime_idx: int,
         n_prime_factors: int,
     ) -> Generator[Tuple[int, Dict[int, int]], None, None]:
-        p_lst = []
-        for p in ps.endlessPrimeGenerator():
-            p_lst.append(p)
-            if len(p_lst) == largest_prime_idx + 1: break
+        p_lst = [p for p, _ in zip(ps.primeGenerator(), range(largest_prime_idx + 1))]
+        #p_lst = []
+        #for p in ps.primeGenerator():
+        #    p_lst.append(p)
+        #    if len(p_lst) == largest_prime_idx + 1: break
         #f_lst = [0] * m_primes
         
         def recur(idx: int, p_remain: int, min_n_facts_reqd: int, f_lst: List[int]) -> Generator[Tuple[int, Dict[int, int]], None, None]:
@@ -2044,6 +2068,7 @@ def integersWithAtLeastNFactorsPrimeFactorisationsGenerator(
 
 def smallestRoomSizeWithExactlyNTatamiFreeConfigurations(
     n_config: int=200,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
     """
     Solution to Project Euler #256
@@ -2072,6 +2097,12 @@ def smallestRoomSizeWithExactlyNTatamiFreeConfigurations(
                 is no greater than its height that should exist
                 containing the number of squares returned.
             Default: 200
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to calculate the factors
+                of itegers.
+                If not given or given as None, a PrimeSPFsieve
+                is created for this purpose.
+            Default: None
         
     Returns:
     Integer (int) giving the smallest strictly positive integer for
@@ -2083,14 +2114,14 @@ def smallestRoomSizeWithExactlyNTatamiFreeConfigurations(
     Outline of rationale:
     TODO
     """
-    ps = PrimeSPFsieve()
+    if ps is None: ps = PrimeSPFsieve()
     #known_non_tatami = set()
     # note that no perfect squares are Tatami-free
     mn_factor_cnt = (n_config << 1)
     for sz in itertools.count(2, step=2):
         #print(sz)
         if (not sz % 10 ** 5): print(f"size = {sz}")
-        fc = ps.factorCount(sz) 
+        fc = ps.factorCount(sz)
         if fc < mn_factor_cnt: continue
         
         # For rooms of width less than 5 and height such that
@@ -3348,10 +3379,10 @@ def isPractical(num: int, ps: Optional[PrimeSPFsieve]=None) -> bool:
         if p > 1 + sigma: return False
         sigma *= (p ** (pf[p] + 1) - 1) // (p - 1)
     return True
-
+"""
 def primeGenerator(ps: Optional[Union[SimplePrimeSieve, PrimeSPFsieve]]=None, n_p_mults_ignore: int=7) -> Generator[int, None, None]:
     if ps is not None:
-        yield from ps.endlessPrimeGenerator()
+        yield from ps.primeGenerator()
         return
     # Consider numbers that are not a multiple of any of
     # the first n_p_mults_ignore primes
@@ -3359,7 +3390,7 @@ def primeGenerator(ps: Optional[Union[SimplePrimeSieve, PrimeSPFsieve]]=None, n_
     ps3 = SimplePrimeSieve()
     add_lst = [1]
     p_prod = 1
-    p_gen = iter(ps2.endlessPrimeGenerator())
+    p_gen = iter(ps2.primeGenerator())
     for i, p in enumerate(p_gen):
         yield p
         p_prod *= p
@@ -3386,16 +3417,17 @@ def primeGenerator(ps: Optional[Union[SimplePrimeSieve, PrimeSPFsieve]]=None, n_
                 #print(f"{num} is prime")
                 yield num
     return
+"""
 
-
-def engineersParidiseGenerator(ps: Optional[PrimeSPFsieve]=None) -> Generator[int, None, None]:
-    #if ps is None: ps = PrimeSPFsieve()
+def engineersParidiseGenerator(ps: Optional[SimplePrimeSieve]=None) -> Generator[int, None, None]:
+    if ps is None: ps = SimplePrimeSieve()#PrimeSPFsieve()
     p_qu = deque()
     p_set = set()
     cnt = 0
     practical_checked_dict = SortedDict()
 
-    for i, p in enumerate(primeGenerator(ps=None, n_p_mults_ignore=3)):
+    for i, p in enumerate(ps.primeGenerator()):
+        #primeGenerator(ps=None, n_p_mults_ignore=3)):
         if (not i % 10 ** 5): print(f"next prime {p}, triple-pair seen count = {cnt}")
         while p_qu and p_qu[0] < p - 18:
             p_set.remove(p_qu[0])
@@ -3422,7 +3454,10 @@ def engineersParidiseGenerator(ps: Optional[PrimeSPFsieve]=None) -> Generator[in
     #print(f"cnt = {cnt}")
     return
 
-def engineersParadiseSum(n_incl: int=4, ps: Optional[PrimeSPFsieve]=None) -> int:
+def engineersParadiseSum(
+    n_incl: int=4,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #263
     """
@@ -4807,6 +4842,7 @@ def sumOfNontrivialCubicRootsOfUnityModuloN(
 def integersNForWhichThereAreGivenNumberOfNontrivialCubicRootsOfUnityModuloNSum(
     n_max: int,
     nontrivial_root_count: int,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
     """
     Solution to Project Euler #272
@@ -4822,9 +4858,9 @@ def integersNForWhichThereAreGivenNumberOfNontrivialCubicRootsOfUnityModuloNSum(
     if m2 or r != 1: return []
     #mn_p_1mod3_prod = 1
     mn_p_1mod3_lst = []
-    ps = SimplePrimeSieve()
+    if ps is None: ps = SimplePrimeSieve()
     if exp:
-        for p in ps.endlessPrimeGenerator():
+        for p in ps.primeGenerator():
             if p % 3 != 1: continue
             #mn_p_1mod3_prod *= p
             mn_p_1mod3_lst.append(p)
@@ -4841,7 +4877,7 @@ def integersNForWhichThereAreGivenNumberOfNontrivialCubicRootsOfUnityModuloNSum(
     p_2mod3_mx1 = n_max // min(9 * mn_p_1mod3_prod1, mn_p_1mod3_prod2)
     #print(p_2mod3_mx1)
     prev_p = -1
-    for p in ps.endlessPrimeGenerator():
+    for p in ps.primeGenerator():
         if p > p_2mod3_mx1: break
         elif p % 3 != 2:
             continue
@@ -4864,7 +4900,7 @@ def integersNForWhichThereAreGivenNumberOfNontrivialCubicRootsOfUnityModuloNSum(
 
     p_1mod3_lst = []
     p_1mod3_mx1 = n_max // min(mn_p_1mod3_prod1, mn_p_1mod3_prod0 * 9)
-    for p in ps.endlessPrimeGenerator():
+    for p in ps.primeGenerator():
         if p > p_1mod3_mx1: break
         elif p % 3 != 1: continue
         p_1mod3_lst.append(p)
@@ -4926,13 +4962,19 @@ def integersNForWhichThereAreGivenNumberOfNontrivialCubicRootsOfUnityModuloNSum(
     return res
 
 # Problem 273
-def findSumOfSquaresEqualToSquareFreeProductBruteForce(p_max: int) -> List[List[Tuple[int, List[Tuple[int, int]]]]]:
+def findSumOfSquaresEqualToSquareFreeProductBruteForce(
+    p_max: int,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> List[List[Tuple[int, List[Tuple[int, int]]]]]:
 
-    ps = SimplePrimeSieve()
-    p_lst = []
-    for num in range(5, p_max + 1, 4):
-        if ps.isPrime(num):
-            p_lst.append(num)
+    if ps is None: ps = SimplePrimeSieve()
+
+
+    #p_lst = []
+    #for num in range(5, p_max + 1, 4):
+    #    if ps.isPrime(num):
+    #        p_lst.append(num)
+    p_lst = [p for p in ps.primeGenerator(p_max=p_max) if p & 3 == 1]
     n_p = len(p_lst)
     print(f"the primes are (total of {n_p}): {p_lst}")
     res = [[] for _ in range(n_p + 1)]
@@ -4960,16 +5002,20 @@ def findSumOfSquaresEqualToSquareFreeProductBruteForce(p_max: int) -> List[List[
             print(f"{num}: {ab_lst}")
     return res
 
-def sumOfSquaresSmallerSquareSum(p_max: int=149) -> int:
+def sumOfSquaresSmallerSquareSum(
+    p_max: int=149,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #273
     """
     # Using Gaussian integers
-    ps = SimplePrimeSieve()
-    p_lst = []
-    for num in range(5, p_max + 1, 4):
-        if ps.isPrime(num):
-            p_lst.append(num)
+    if ps is None: ps = SimplePrimeSieve()
+    #p_lst = []
+    #for num in range(5, p_max + 1, 4):
+    #    if ps.isPrime(num):
+    #        p_lst.append(num)
+    p_lst = [p for p in ps.primeGenerator(p_max=p_max) if p & 3 == 1]
     n_p = len(p_lst)
     print(f"the primes are (total of {n_p}): {p_lst}")
     #mx = 1
@@ -5030,13 +5076,18 @@ def calculateOsculator(num: int, base: int=10) -> int:
     if k < 0: return -1
     return (num * k + 1) // base
 
-def calculateCoprimePrimeOsculatorSum(p_max: int=10 ** 7 - 1, base: int=10) -> int:
+def calculateCoprimePrimeOsculatorSum(
+    p_max: int=10 ** 7 - 1,
+    base: int=10,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #274
     """
     res = 0
-    ps = SimplePrimeSieve(p_max)
-    for p in ps.p_lst:
+    if ps is None: ps = SimplePrimeSieve()#p_max)
+    #for p in ps.p_lst:
+    for p in ps.primeGenerator(p_max=p_max):
         if not base % p: continue
         elif p > p_max: break
         res += calculateOsculator(p, base=base)
@@ -5294,20 +5345,27 @@ def calculateDistinctPrimeCombinationsFrobeniusNumber(p_lst: List[int]) -> int:
         curr *= p_lst[i]
     return res
 
-def calculateDistinctPrimeCombinationsFrobeniusNumberSum(n_p: int=3, p_max: int=4999) -> int:
+def calculateDistinctPrimeCombinationsFrobeniusNumberSum(
+    n_p: int=3,
+    p_max: int=4999,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #278
     """
+    if ps is None:
+        ps = SimplePrimeSieve()
+
     # Review- Try to find an equation for the number of occurrences
     # of the different prime combinations
     def orderedPrimeListGenerator(
         n_p: int,
         p_max: int,
         p_distinct: bool=True,
-        ps: Optional[SimplePrimeSieve]=None,
+        #ps: Optional[SimplePrimeSieve]=None,
     ) -> Generator[List[int], None, None]:
-        if ps is None:
-            ps = SimplePrimeSieve()
+        #if ps is None:
+        #    ps = SimplePrimeSieve()
         ps.extendSieve(p_max)
 
         curr = [0] * n_p
@@ -5315,8 +5373,8 @@ def calculateDistinctPrimeCombinationsFrobeniusNumberSum(n_p: int=3, p_max: int=
             if idx < 0:
                 yield list(curr)
                 return
-            for p in ps.endlessPrimeGenerator():
-                if p > p_max: break
+            for p in ps.primeGenerator(p_max=p_max):
+                #if p > p_max: break
                 curr[idx] = p
                 yield from recur(idx - 1, p - p_distinct)
             return
@@ -5324,7 +5382,7 @@ def calculateDistinctPrimeCombinationsFrobeniusNumberSum(n_p: int=3, p_max: int=
         return
     res = 0
     largest_p = 0
-    for p_lst in orderedPrimeListGenerator(n_p, p_max, p_distinct=True, ps=None):
+    for p_lst in orderedPrimeListGenerator(n_p, p_max, p_distinct=True):#, ps=None):
         if p_lst[-1] != largest_p:
             largest_p = p_lst[-1]
             print(f"adding terms whose largest prime is {largest_p}")
@@ -7742,7 +7800,10 @@ def digitSumEqualsMultipleDigitSumCount(
     return res
 
 # Problem 291
-def panaitopolPrimesBruteForce(p_max: int) -> List[int]:
+def panaitopolPrimesBruteForce(
+    p_max: int,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> List[int]:
     """
     Finds all Panaitopol primes no greater than p_max.
 
@@ -7757,6 +7818,12 @@ def panaitopolPrimesBruteForce(p_max: int) -> List[int]:
                 upper bound on the size of the prime numbers to be
                 included in the returned Panaitopal prime numbers.
             Default: 5 * 10 ** 15 - 1
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to check whether integers
+                are primes.
+                If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     List containing every Panaitopol prime number no greater than p_max
@@ -7771,9 +7838,18 @@ def panaitopolPrimesBruteForce(p_max: int) -> List[int]:
     The upper bound of x <= 20 * p_max is guaranteed to result in all
     Panaitopol primes no greater than p_max being found due to ... TODO
     """
-    ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    if ps is None:
+        ps = SimplePrimeSieve()
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
     
     res = []
     for x in range(2, 20 * p_max + 1):
@@ -7782,14 +7858,17 @@ def panaitopolPrimesBruteForce(p_max: int) -> List[int]:
         for y in reversed(range(1, x)):
             p, r = divmod(x ** 4 - y ** 4, x ** 3 + y ** 3)
             if p > p_max: break
-            if r or not primeCheck(p): continue
+            if r or not primeTest(p): continue
             ratio = (x ** 2 - x * y + y ** 2) // (x - y)
             print(p, x, y, (x ** 2 - x * y + y ** 2), (x - y), ratio)
             res.append(p)
     
     return sorted(res)
 
-def panaitopolPrimesCount(p_max: int=5 * 10 ** 15 - 1) -> int:
+def panaitopolPrimesCount(
+    p_max: int=5 * 10 ** 15 - 1,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #291
 
@@ -7806,6 +7885,12 @@ def panaitopolPrimesCount(p_max: int=5 * 10 ** 15 - 1) -> int:
                 upper bound on the size of the prime numbers to be
                 included in the count.
             Default: 5 * 10 ** 15 - 1
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to check whether integers
+                are primes.
+                If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the number of Panaitopol primes no greater
@@ -7816,9 +7901,18 @@ def panaitopolPrimesCount(p_max: int=5 * 10 ** 15 - 1) -> int:
     """
     # Review- prove that p must be of the form n ** 2 + (n + 1) ** 2
     # and that all primes of that form are panaitolo primes.
-    ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    if ps is None:
+        ps = SimplePrimeSieve()
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
     n_max = (isqrt(2 * p_max - 1) - 1) >> 1
     print(f"n_max = {n_max}")
     res = 0
@@ -7826,7 +7920,7 @@ def panaitopolPrimesCount(p_max: int=5 * 10 ** 15 - 1) -> int:
         if not n % 10000:
             print(f"n = {n} of {n_max}")
         p = 2 * n ** 2 + 2 * n + 1
-        is_prime = primeCheck(p)
+        is_prime = primeTest(p)
         #if is_prime: print(p)
         res += is_prime
     return res
@@ -8139,16 +8233,21 @@ def pythagoreanPolygonCount(perim_max: int=120) -> int:
     return res - excl_cnt2
 
 # Problem 293
-def pseudoFortunateNumberSum(n_max: int=10 ** 9 - 1) -> int:
-
-    ps = SimplePrimeSieve()
+def pseudoFortunateNumberSum(
+    n_max: int=10 ** 9 - 1,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
+    """
+    Solution to Prject Euler #293
+    """
+    if ps is None: ps = SimplePrimeSieve()
     res = set()
     curr = SortedList()
     nxt = SortedList([1])
     #sieve = []
     #p_prod = 1
     cnt = 0
-    for p in ps.endlessPrimeGenerator():
+    for p in ps.primeGenerator():
         if p * nxt[0] > n_max: break
         print(f"p = {p}")
         #if p < 13:
@@ -9310,7 +9409,7 @@ def evaluateProjectEulerSolutions251to300(eval_nums: Optional[Set[int]]=None) ->
     
     if 256 in eval_nums:
         since = time.time()
-        res = smallestRoomSizeWithExactlyNTatamiFreeConfigurations(n_config=200)
+        res = smallestRoomSizeWithExactlyNTatamiFreeConfigurations(n_config=200, ps=PrimeSPFsieve())
         print(f"Solution to Project Euler #256 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 257 in eval_nums:
@@ -9420,7 +9519,10 @@ def evaluateProjectEulerSolutions251to300(eval_nums: Optional[Set[int]]=None) ->
 
     if 273 in eval_nums:
         since = time.time()
-        res = sumOfSquaresSmallerSquareSum(p_max=149)
+        res = sumOfSquaresSmallerSquareSum(
+            p_max=149,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #273 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 274 in eval_nums:
@@ -9445,7 +9547,11 @@ def evaluateProjectEulerSolutions251to300(eval_nums: Optional[Set[int]]=None) ->
 
     if 278 in eval_nums:
         since = time.time()
-        res = calculateDistinctPrimeCombinationsFrobeniusNumberSum(n_p=3, p_max=4999)
+        res = calculateDistinctPrimeCombinationsFrobeniusNumberSum(
+            n_p=3,
+            p_max=4999,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #278 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 279 in eval_nums:
@@ -9543,7 +9649,10 @@ def evaluateProjectEulerSolutions251to300(eval_nums: Optional[Set[int]]=None) ->
 
     if 291 in eval_nums:
         since = time.time()
-        res = panaitopolPrimesCount(p_max=5 * 10 ** 15 - 1)
+        res = panaitopolPrimesCount(
+            p_max=5 * 10 ** 15 - 1,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #291 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 292 in eval_nums:
@@ -9553,7 +9662,10 @@ def evaluateProjectEulerSolutions251to300(eval_nums: Optional[Set[int]]=None) ->
 
     if 293 in eval_nums:
         since = time.time()
-        res = pseudoFortunateNumberSum(n_max=10 ** 9 - 1)
+        res = pseudoFortunateNumberSum(
+            n_max=10 ** 9 - 1,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #293 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 294 in eval_nums:
@@ -9609,7 +9721,7 @@ def evaluateProjectEulerSolutions251to300(eval_nums: Optional[Set[int]]=None) ->
     print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {300}
+    eval_nums = {291}
     evaluateProjectEulerSolutions251to300(eval_nums)
 
 """
