@@ -1400,7 +1400,10 @@ def spiralDiagonalGenerator() -> Generator[List[int], None, None]:
         yield ans
     return
 
-def spiralPrimes(target_ratio: Real=10) -> int:
+def spiralPrimes(
+    target_ratio: Real=10,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #58
 
@@ -1416,6 +1419,12 @@ def spiralPrimes(target_ratio: Real=10) -> int:
                 proportion of primes on the diagonals of the
                 spiral.
             Default: 10
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to check whether
+                integers are primes.
+                If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the smallest number of layers that need
@@ -1424,9 +1433,18 @@ def spiralPrimes(target_ratio: Real=10) -> int:
     """
     #since = time.time()
 
-    ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+    if ps is None:
+        ps = SimplePrimeSieve()
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
 
     numer = 0
     denom = 1
@@ -1436,7 +1454,7 @@ def spiralPrimes(target_ratio: Real=10) -> int:
         denom += len(diag_lst)
         # Note the final element of the list is a square so
         # cannot be prime
-        numer += sum(primeCheck(x) for x in diag_lst[:-1])
+        numer += sum(primeTest(x) for x in diag_lst[:-1])
         #print(denom, numer, denom / numer)
         if numer * target_ratio < denom:
             break
@@ -1598,8 +1616,11 @@ def xorDecryption(
     return res
 
 # Problem 60
-def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
-    # TODO- check
+def minimumPrimePairSetsSum(
+    n_pair: int=5,
+    base: int=10,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #60
 
@@ -1616,16 +1637,32 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
             Default: 5
         base (int): The base used for the concatenation operation
             Default: 10
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to check whether
+                integers are primes.
+                If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the smallest possible sum of elements of
     all the sets in the collection described above.
     """
     #since = time.time()
-    ps = SimplePrimeSieve(prime_search_cycle_size_max=10 ** 6)
+    if ps is None:
+        ps = SimplePrimeSieve()
 
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
+
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num)[0]
     
     #num = 2741431
     #print(num, primeCheck(num))
@@ -1688,7 +1725,7 @@ def minimumPrimePairSetsSum(n_pair: int=5, base: int=10) -> int:
         for p1 in p_lst:
             if p1 >= curr1:
                 curr1 *= base
-            if not primeCheck(p2 + p1 * curr2) or not primeCheck(p1 + p2 * curr1):
+            if not primeTest(p2 + p1 * curr2) or not primeTest(p1 + p2 * curr1):
                 continue
             edges.add(p1)
         p_lst.add(p2)
@@ -8259,7 +8296,10 @@ def evaluateProjectEulerSolutions51to100(eval_nums: Optional[Set[int]]=None) -> 
 
     if 58 in eval_nums:
         since = time.time()
-        res = spiralPrimes(target_ratio=10)
+        res = spiralPrimes(
+            target_ratio=10,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #58 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 59 in eval_nums:
@@ -8275,7 +8315,11 @@ def evaluateProjectEulerSolutions51to100(eval_nums: Optional[Set[int]]=None) -> 
 
     if 60 in eval_nums:
         since = time.time()
-        res = minimumPrimePairSetsSum(n_pair=5, base=10)
+        res = minimumPrimePairSetsSum(
+            n_pair=5,
+            base=10,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #60 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 61 in eval_nums:

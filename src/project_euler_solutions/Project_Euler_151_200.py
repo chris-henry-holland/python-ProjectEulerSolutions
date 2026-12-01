@@ -8781,7 +8781,7 @@ def numberTrianglePrimeTripletRowSum(
 
     """
     memo = {}
-    def primeCheck(num: int) -> bool:
+    def primeTest(num: int) -> bool:
         args = num
         if args in memo.keys(): return memo[args]
         res = ps.millerRabinPrimalityTest(num, n_trials=10)
