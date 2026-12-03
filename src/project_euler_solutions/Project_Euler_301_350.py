@@ -547,6 +547,7 @@ def primonacciSum(
     n_max: int=10 ** 5,
     prime_start: int=10 ** 14,
     res_md: Optional[int]=1234567891011,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
     """
     Solution to Project Euler #304
@@ -555,16 +556,25 @@ def primonacciSum(
 
     # Review- look into solutions utilising Pisano periods
 
-    ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    if ps is None:
+        ps = SimplePrimeSieve() if res_md is None else PrimeSPFsieve()
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    #def primeTest(num: int) -> bool:
+    #    return ps.isPrime(
+    #        num,
+    #        extend_sieve=False,
+    #        extend_sieve_sqrt=False,
+    #        use_miller_rabin_screening=True,
+    #        n_miller_rabin_trials=10,
+    #    )
     
-    def nextPrime(num: int) -> int:
-        if num < 2: return 2
-        start = num + 1 + (num & 1)
-        for num2 in itertools.count(start, step=2):
-            if primeCheck(num2): return num2
-        return -1
+    #def nextPrime(num: int) -> int:
+    #    if num < 2: return 2
+    #    start = num + 1 + (num & 1)
+    #    for num2 in itertools.count(start, step=2):
+    #        if primeTest(num2): return num2
+    #    return -1
     
     addMod = (lambda a, b: a + b) if res_md is None else (lambda a, b: (a + b) % res_md)
     multMod = (lambda a, b: a * b) if res_md is None else (lambda a, b: (a * b) % res_md)
@@ -601,12 +611,15 @@ def primonacciSum(
         #print(f"inv2 = {inv2}, (inv2 * 2) % res_md = {(inv2 * 2) % res_md}")
         return multMod(res, pow(inv2, n, res_md))
     
-    curr = prime_start
+    #curr = prime_start
     res = 0
-    for _ in range(n_max):
-        curr = nextPrime(curr)
+    #for _ in range(n_max):
+    for i, p in zip(range(n_max), ps.primeGenerator(p_min=prime_start, p_max=None)):
+        #print("hi")
+        #curr = ps.nextLargerPrime(curr)
         #print(f"curr = {curr}")
-        fib = calculateFibonacci(curr)
+        fib = calculateFibonacci(p)
+        #print(i, p, fib)
         res = addMod(res, fib)
         #print(curr, fib)
         #print(f"res = {res}")
@@ -2294,7 +2307,11 @@ def calculateMaximumAreaToPerimeterRatioInQuantisedSquare(
 def digitalRootDisplayPrimeTransitionsDifferenceCount(
     p_min: int=10 ** 7,
     p_max: int=2 * 10 ** 7,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
+    """
+    Solution to Project Euler #315
+    """
     # Review- consider using bitmasks for digs_incl
     base = 10
     digs_incl = {
@@ -2345,14 +2362,23 @@ def digitalRootDisplayPrimeTransitionsDifferenceCount(
         res = integerTransitionDifference(num, num2) + calculateDigitRootTransitionDifference(num2)
         memo[args] = res
         return res
-
-    ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> bool:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    if ps is None:
+        ps = SimplePrimeSieve()
+    #def primeTest(num: int) -> bool:
+    #    return ps.isPrime(
+    #        num,
+    #        extend_sieve=False,
+    #        extend_sieve_sqrt=False,
+    #        use_miller_rabin_screening=True,
+    #        n_miller_rabin_trials=10,
+    #    )
+    #def primeTest(num: int) -> bool:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
 
     res = 0
-    for p in range(p_min + (not p_min & 1), p_max + 1, 2):
-        if not primeCheck(p): continue
+    #for p in range(p_min + (not p_min & 1), p_max + 1, 2):
+    #    if not primeTest(p): continue
+    for p in ps.primeGenerator(p_min=p_min, p_max=p_max):
         num = p
         num2 = digitRoot(num)
         if num2 == num: continue
@@ -5519,6 +5545,7 @@ def primesWithExactlyOneValidPartitionSumBruteForce(
 
 def primesWithExactlyOneValidPartitionSum(
     p_max: int=10 ** 6 - 1,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
     """
     Solution to Project Euler #333
@@ -5535,13 +5562,21 @@ def primesWithExactlyOneValidPartitionSum(
             terms_arr[-1].append(term)
         term0 *= 3
     #print(terms_arr)
-
-    ps = SimplePrimeSieve()
-    def primeCheck(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    if ps is None:
+        ps = SimplePrimeSieve()
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
     
     for p_max in reversed(range(2, p_max + 1)):
-        if primeCheck(p_max): break
+        if primeTest(p_max): break
     else: return 0
 
     res = 0
@@ -5549,7 +5584,7 @@ def primesWithExactlyOneValidPartitionSum(
     dp[0] = {len(terms_arr): {-1: 1}}
     #print(dp)
     for num in range(p_max):
-        if len(dp[num]) == 1 and primeCheck(num):
+        if len(dp[num]) == 1 and primeTest(num):
             exp3_dict = next(iter(dp[num].values()))
             if len(exp3_dict) == 1:
                 f = next(iter(exp3_dict.values()))
@@ -5572,7 +5607,7 @@ def primesWithExactlyOneValidPartitionSum(
                         dp[num2][exp3][exp2] = min(2, dp[num2][exp3].get(exp2, 0) + f)
         #print(dp)
                 
-    if len(dp[p_max]) == 1 and primeCheck(p_max):
+    if len(dp[p_max]) == 1 and primeTest(p_max):
         exp3_dict = next(iter(dp[p_max].values()))
         if len(exp3_dict) == 1:
             f = next(iter(exp3_dict.values()))
@@ -7291,6 +7326,7 @@ def evaluateProjectEulerSolutions301to350(eval_nums: Optional[Set[int]]=None) ->
             n_max=10 ** 5,
             prime_start=10 ** 14,
             res_md=1234567891011,
+            ps=SimplePrimeSieve(),
         )
         print(f"Solution to Project Euler #304 = {res}, calculated in {time.time() - since:.4f} seconds")
     
@@ -7364,6 +7400,7 @@ def evaluateProjectEulerSolutions301to350(eval_nums: Optional[Set[int]]=None) ->
         res = digitalRootDisplayPrimeTransitionsDifferenceCount(
             p_min=10 ** 7,
             p_max=2 * 10 ** 7,
+            ps=SimplePrimeSieve(),
         )
         print(f"Solution to Project Euler #315 = {res}, calculated in {time.time() - since:.4f} seconds")
 
@@ -7512,6 +7549,7 @@ def evaluateProjectEulerSolutions301to350(eval_nums: Optional[Set[int]]=None) ->
         since = time.time()
         res = primesWithExactlyOneValidPartitionSum(
             p_max=10 ** 6 - 1,
+            ps=SimplePrimeSieve(),
         )
         print(f"Solution to Project Euler #333 = {res}, calculated in {time.time() - since:.4f} seconds")
 
@@ -7649,7 +7687,7 @@ def evaluateProjectEulerSolutions301to350(eval_nums: Optional[Set[int]]=None) ->
     print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {350}
+    eval_nums = {333}
     evaluateProjectEulerSolutions301to350(eval_nums)
 
 
