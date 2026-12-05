@@ -424,7 +424,7 @@ def distancesWithExactHoneycombNumberCount(
     #n_p = sum(hn_div_6_pf.values())
     #print(exp_dict)
     #exps_lst = []
-    it = ps.endlessPrimeGenerator()
+    it = ps.primeGenerator()
     p_exp_lst = sorted(exp_dict.keys())
     lb = 1
     for i in reversed(range(1, len(p_exp_lst))):
@@ -464,7 +464,15 @@ def distancesWithExactHoneycombNumberCount(
         num2 = num1 + 1
         lst = [num1] if num1 == md3_2_p_prod_ub else [num1, num2]
         for num in lst:
-            p, _, fact = ps.sieve[num]
+            if num < len(ps.sieve):
+                p, _, fact = ps.sieve[num]
+            else:
+                p = ps.getSmallestPrimeFactor(num)
+                fact2 = num // p
+                r = 0
+                while not r:
+                    fact = fact2
+                    fact2, r = divmod(fact, p)
             #if num == 33: print(p, num2)
             if p % 3 != 2: continue
             if fact != 1:
@@ -474,17 +482,26 @@ def distancesWithExactHoneycombNumberCount(
             md3_2_p_prod_lst.append(num)
             md3_2_p_prod_sq_lst.append(num * num)
 
-    def primeTest(num: int, ps: Optional[SimplePrimeSieve]=None) -> bool:
-        if ps is not None and p < len(ps.sieve):
-            return ps.sieve[num] if isinstance(ps.sieve[num], bool) else (ps.sieve[num][0] == num)
-        else:
-            ps = SimplePrimeSieve()
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    #def primeTest(num: int, ps: Optional[SimplePrimeSieve]=None) -> bool:
+    #    if ps is not None and p < len(ps.sieve):
+    #        return ps.sieve[num] if isinstance(ps.sieve[num], bool) else (ps.sieve[num][0] == num)
+    #    else:
+    #        ps = SimplePrimeSieve()
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
 
     md3_1_p_ub = integerNthRoot(num_mx // lb, exp) if p_exp_lst else 1
     md3_1_p_lst = []
     for p in range(4, md3_1_p_ub + 1, 3):
-        if primeTest(p, ps=ps): md3_1_p_lst.append(p)
+        if primeTest(p): md3_1_p_lst.append(p)
 
     #print(lb, lb2, md3_1_p_ub, isqrt(md3_2_p_prod_ub))
     #print(f"lb2 = {lb2}, md3_2_p_prod_ub = {md3_2_p_prod_ub}, num_mx = {num_mx}")
@@ -675,8 +692,8 @@ def maximalCoprimeSubsetSum(
     ps.extendSieve(num_max)
     res = 1
     p_pows_mx = {}
-    for p in ps.p_lst:
-        if p > num_max: break
+    for p in ps.primeGenerator(p_max=num_max):
+        #if p > num_max: break
         curr = p
         while True:
             nxt = curr * p
@@ -1088,8 +1105,16 @@ def allFactorPairSumsPrimeSum(n_max: int=10 ** 8) -> int:
     """
     ps = SimplePrimeSieve(n_max + 1)
 
-    def primeTest(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
 
     p_i_mx = len(ps.p_lst) if not ps.p_lst or ps.p_lst[-1] <= n_max + 1 else bisect.bisect_right(ps.p_lst)
     res = 0
@@ -1137,8 +1162,16 @@ def cyclicNumbersWithGivenPrefixAndSuffixCount(
         suff_digs.append(d)
     cnt = 0
     ps = SimplePrimeSieve()
-    def primeTest(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
     for mult in it:
         #print(f"mult = {mult}")
         if not primeTest(mult) or not base % mult: continue
@@ -1251,8 +1284,16 @@ def cyclicNumbersWithGivenPrefixAndSuffixDigitSums(
         suff_digs.append(d)
     #cnt = 0
     ps = SimplePrimeSieve()
-    def primeTest(num: int) -> int:
-        return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    #def primeTest(num: int) -> int:
+    #    return ps.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
     for mult in it:
         if not primeTest(mult) or not base % mult: continue
         prod = mult * suff_val
@@ -1447,8 +1488,16 @@ def sumOfTwoSquaresSolutionsCount(
             res *= f + 1
     else:
         ps2 = SimplePrimeSieve()
+        #def primeTest(num: int) -> bool:
+        #    return ps2.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
         def primeTest(num: int) -> bool:
-            return ps2.millerRabinPrimalityTestWithKnownBounds(num, max_n_additional_trials_if_above_max=10)[0]
+            return ps.isPrime(
+                num,
+                extend_sieve=False,
+                extend_sieve_sqrt=False,
+                use_miller_rabin_screening=True,
+                n_miller_rabin_trials=10,
+            )
         num = target
         if not primeTest(num):
             f = 0

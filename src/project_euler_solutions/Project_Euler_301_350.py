@@ -2847,10 +2847,11 @@ def smallestFactorialDivisibleByFactorialPower(
     else:
         ps.extendSieve(m)
     lo = max(lo, 0)
-    p_i_mx = bisect.bisect_right(ps.p_lst, m)
+    #p_i_mx = bisect.bisect_right(ps.p_lst, m)
     res = max(lo, 0)
-    for p_i in range(p_i_mx):
-        p = ps.p_lst[p_i]
+    #for p_i in range(p_i_mx):
+    #    p = ps.p_lst[p_i]
+    for p in ps.primeGenerator(p_max=m):
         exp2 = factorialPrimeFactorPower(p, m) * exp
         res = smallestFactorialDivisibleByPrimePowerWithLowerBound(
             p,
@@ -7687,7 +7688,7 @@ def evaluateProjectEulerSolutions301to350(eval_nums: Optional[Set[int]]=None) ->
     print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {333}
+    eval_nums = {320}
     evaluateProjectEulerSolutions301to350(eval_nums)
 
 
