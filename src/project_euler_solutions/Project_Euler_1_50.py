@@ -26,7 +26,10 @@ import time
 
 from sortedcontainers import SortedList
 
-from data_structures.prime_sieves import PrimeSPFsieve
+from data_structures.prime_sieves import (
+    SimplePrimeSieve,
+    PrimeSPFsieve,
+)
 
 from project_euler_solutions.utils import loadStringsFromFile
 
@@ -6580,7 +6583,8 @@ def digitsSorted(num: int, base: int=10) -> Tuple[int]:
 def primePermutArithmeticProgression(
     n_dig: int,
     seq_len: int,
-    base: int=10
+    base: int=10,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> List[Tuple[int]]:
     """
     Finds all possible integer sequences of length seq_len whose
@@ -6601,6 +6605,11 @@ def primePermutArithmeticProgression(
                 the representation of all primes in a returned sequence
                 must contain the same n_dig digits.
             Default: 10
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     A list of n_dig-tuples of ints containing the sequences satisfying
@@ -6608,15 +6617,21 @@ def primePermutArithmeticProgression(
     """
     mn = base ** (n_dig - 1)
     mx = mn * base
-    ps = PrimeSPFsieve(mx)
-    p_mn_i = bisect.bisect_left(ps.p_lst, mn)
-    p_mx_i = bisect.bisect_right(ps.p_lst, mx)
+    if ps is None:
+        ps = SimplePrimeSieve()
+    #ps = PrimeSPFsieve(mx)
+    #p_mn_i = bisect.bisect_left(ps.p_lst, mn)
+    #p_mx_i = bisect.bisect_right(ps.p_lst, mx)
+    #if seq_len == 1:
+    #    return [(ps.p_lst[i],) for i in range(p_mn_i, p_mx_i)]
     if seq_len == 1:
-        return [(ps.p_lst[i],) for i in range(p_mn_i, p_mx_i)]
+        return [(p,) for p in ps.primeGenerator(p_min=mn, p_max=mx)]
     seen = {}
     res = []
-    for p_i in reversed(range(p_mn_i, p_mx_i)):
-        p1 = ps.p_lst[p_i]
+    #for p_i in reversed(range(p_mn_i, p_mx_i)):
+    #    p1 = ps.p_lst[p_i]
+    p_lst = list(ps.primeGenerator(p_max=mx, p_min=mn))
+    for p1 in reversed(p_lst):
         #add = []
         digs = digitsSorted(p1, base=base)
         seen.setdefault(digs, [])
@@ -6637,9 +6652,11 @@ def primePermutArithmeticProgressionConcat(
     n_dig: int=4,
     seq_len: int=3,
     base: int=10,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> List[str]:
     """
     Solution to Project Euler #49
+
     Finds all possible integer sequences of length seq_len whose
     elements are prime numbers, form a strictly increasing arithmetic
     progresion and their representations in the chosen base are all
@@ -6664,6 +6681,11 @@ def primePermutArithmeticProgressionConcat(
                 the base in which the representation of all primes in a
                 returned sequence must contain the same n_dig digits.
             Default: 10
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     A list of strings (str) containing the concatenated sequences
@@ -6677,7 +6699,7 @@ def primePermutArithmeticProgressionConcat(
     def dig2Char(d: int) -> str:
         if d < 10: return str(d)
         return chr(d - 10 + ord_a)
-    seqs = primePermutArithmeticProgression(n_dig, seq_len, base=base)
+    seqs = primePermutArithmeticProgression(n_dig, seq_len, base=base, ps=ps)
     res = []
     for seq in seqs:
         ans = []
@@ -7084,5 +7106,5 @@ def evaluateProjectEulerSolutions1to50(eval_nums: Optional[Set[int]]=None) -> No
     return
 
 if __name__ == "__main__":
-    eval_nums = {18}
+    eval_nums = {49}
     evaluateProjectEulerSolutions1to50(eval_nums)
