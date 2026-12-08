@@ -6630,8 +6630,9 @@ def primePermutArithmeticProgression(
     res = []
     #for p_i in reversed(range(p_mn_i, p_mx_i)):
     #    p1 = ps.p_lst[p_i]
-    p_lst = list(ps.primeGenerator(p_max=mx, p_min=mn))
-    for p1 in reversed(p_lst):
+    #p_lst = list(ps.primeGenerator(p_max=mx, p_min=mn))
+    #for p1 in reversed(p_lst):
+    for p1 in ps.reversePrimeGenerator(mx, p_min=mn, sieve_extend_max=0):
         #add = []
         digs = digitsSorted(p1, base=base)
         seen.setdefault(digs, [])
