@@ -2761,8 +2761,23 @@ def calculateSquareRemainder(num: int, exp: int) -> int:
         (num - 1)^exp + (num + 1)^exp
     is divided by num^2.
     """
-    md = num ** 2
-    return (pow(num - 1, exp, md) + pow(num + 1, exp, md)) % md
+    # All terms in the binomial expansion of (1 + x) ** n and
+    # (1 - x) ** n are divisible by x ** 2 except possibly for the
+    # constant term (for both, equal to 1) and the linear term
+    # (n * x and -n * x respectively).
+    # Therefore, for even n:
+    #  (x + 1) ** n + (x - 1) ** n = (1 + x) ** n + (1 - x) ** n
+    #                              = 1 + n * x + 1 - n * x (mod x ** 2)
+    #                              = 2 (mod x ** 2)
+    # And for odd n:
+    #  (x + 1) ** n + (x - 1) ** n = (1 + x) ** n - (1 - x) ** n
+    #                              = 1 + n * x - (1 - n * x) (mod x ** 2)
+    #                              = 2 * n * x (mod x ** 2)
+    
+    if num <= 1: return 0
+    return (((exp << 1) % num) * num if exp & 1 else 2)
+    #md = num ** 2
+    #return (pow(num - 1, exp, md) + pow(num + 1, exp, md)) % md
 
 def primeSquareRemainders(target_remainder: int=10 ** 10 + 1) -> int:
     """
@@ -2770,7 +2785,7 @@ def primeSquareRemainders(target_remainder: int=10 ** 10 + 1) -> int:
 
     Finds the smallest number n such that if p_n is the n:th prime
     (where p_1 = 2, p_2 = 3, ...) then the remainder when:
-        (p_n - 1)^n + (p_n - 1)^n
+        (p_n - 1)^n + (p_n + 1)^n
     is divided by p_n^2, the result is at least target_remainder.
 
     Args:
@@ -2782,18 +2797,22 @@ def primeSquareRemainders(target_remainder: int=10 ** 10 + 1) -> int:
     Returns:
     Strictly positive integer (int) giving the smallest number
     n such that the remainder when:
-        (p_n - 1)^n + (p_n - 1)^n
+        (p_n - 1)^n + (p_n + 1)^n
     is divided by p_n^2, the result is at least target_remainder.
     """
     # Review- prove that for even n the remainder is always 2 and
     # try to find further rules that restricts the search space,
     # or enables direct calculation of the answer- see solution to
     # Project Euler #120
+
+    
     #since = time.time()
     ps = SimplePrimeSieve()
     # p_n^2 must be strictly greater than the square root of target_remainder,
     # as the remainder on dividing by p_n^2 is strictly smaller than p_n^2.
     start = isqrt(target_remainder) + 1
+
+    
     mx = start * 10
     ps.extendSieve(mx)
     
@@ -2809,6 +2828,9 @@ def primeSquareRemainders(target_remainder: int=10 ** 10 + 1) -> int:
             #print(f"Time taken = {time.time() - since:.4f} seconds")
             return i + 1
         i += 2
+    
+    #for p in ps.primeGenerator(p_min=start, p_max=None):
+
     return -1
 
 # Problem 124
@@ -7852,5 +7874,5 @@ def evaluateProjectEulerSolutions101to150(eval_nums: Optional[Set[int]]=None) ->
 
 
 if __name__ == "__main__":
-    eval_nums = {134}
+    eval_nums = {123}
     evaluateProjectEulerSolutions101to150(eval_nums)
