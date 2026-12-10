@@ -2779,7 +2779,10 @@ def calculateSquareRemainder(num: int, exp: int) -> int:
     #md = num ** 2
     #return (pow(num - 1, exp, md) + pow(num + 1, exp, md)) % md
 
-def primeSquareRemainders(target_remainder: int=10 ** 10 + 1) -> int:
+def primeSquareRemainders(
+    target_remainder: int=10 ** 10 + 1,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #123
 
@@ -2793,6 +2796,11 @@ def primeSquareRemainders(target_remainder: int=10 ** 10 + 1) -> int:
         target_remainder (int): The minimum target result of the
                 calculation given above.
             Default: 10 ** 10 + 1
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Strictly positive integer (int) giving the smallest number
@@ -2807,27 +2815,30 @@ def primeSquareRemainders(target_remainder: int=10 ** 10 + 1) -> int:
 
     
     #since = time.time()
-    ps = SimplePrimeSieve()
+    if ps is None:
+        ps = SimplePrimeSieve()
     # p_n^2 must be strictly greater than the square root of target_remainder,
     # as the remainder on dividing by p_n^2 is strictly smaller than p_n^2.
     start = isqrt(target_remainder) + 1
 
     
-    mx = start * 10
-    ps.extendSieve(mx)
+    #mx = start * 10
+    #ps.extendSieve(mx)
     
-    i = bisect.bisect_left(ps.p_lst, start)
-    if i & 1: i += 1
+    n0 = ps.primeCountingFunction(start - 1) + 1
+    #i = bisect.bisect_left(ps.p_lst, start)
+    #if i & 1: i += 1
     # For even i, the result is always 2
-    while True:
-        while i >= len(ps.p_lst):
-            mx *= 10
-            ps.extendSieve(mx)
+    #while True:
+    for n, p in enumerate(ps.primeGenerator(p_min=start, p_max=None), start=n0):
+        #while i >= len(ps.p_lst):
+        #    mx *= 10
+        #    ps.extendSieve(mx)
         #print(i + 1, ps.p_lst[i], calculateSquareRemainder(ps.p_lst[i], i + 1))
-        if calculateSquareRemainder(ps.p_lst[i], i + 1) >= target_remainder:
+        if calculateSquareRemainder(p, n) >= target_remainder:
             #print(f"Time taken = {time.time() - since:.4f} seconds")
-            return i + 1
-        i += 2
+            return n
+        #i += 2
     
     #for p in ps.primeGenerator(p_min=start, p_max=None):
 
@@ -7718,7 +7729,7 @@ def evaluateProjectEulerSolutions101to150(eval_nums: Optional[Set[int]]=None) ->
 
     if 123 in eval_nums:
         since = time.time()
-        res = primeSquareRemainders(target_remainder=10 ** 10 + 1)
+        res = primeSquareRemainders(target_remainder=10 ** 10 + 1, ps=SimplePrimeSieve())
         print(f"Solution to Project Euler #123 = {res}, calculated in {time.time() - since:.4f} seconds")
         
     if 124 in eval_nums:
