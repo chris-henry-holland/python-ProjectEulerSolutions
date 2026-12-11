@@ -3309,7 +3309,10 @@ def cuboidLayers(
     return res
 
 # Problem 127
-def abcHits(c_max: int=199999) -> int:
+def abcHits(
+    c_max: int=199999,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #127
 
@@ -3331,6 +3334,11 @@ def abcHits(c_max: int=199999) -> int:
         c_max (int): The largest value of c for the a, b, c
                 combinations considered.
             Default: 199999
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the sum over the c values for all
@@ -3347,9 +3355,11 @@ def abcHits(c_max: int=199999) -> int:
         for p in p_facts: res *= p
         return res
 
-    ps = PrimeSPFsieve(n_max=c_max, use_p_lst=True)
+    #ps = PrimeSPFsieve(n_max=c_max, use_p_lst=True)
+    if ps is None:
+        ps = SimplePrimeSieve()
     radicals = [1] * (c_max + 1)
-    for p in ps.p_lst:
+    for p in ps.primeGenerator(p_min=None, p_max=c_max):
         for i in range(p, c_max + 1, p):
             radicals[i] *= p
     
@@ -4492,7 +4502,10 @@ def sameDifferences(n_max: int=999_999, target_count: int=10) -> int:
     #print(f"Time taken = {time.time() - since:.4f} seconds")
     return len(res)
 
-def singletonDifferences(n_max: int=49_999_999) -> int:
+def singletonDifferences(
+    n_max: int=49_999_999,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #136
 
@@ -4508,6 +4521,11 @@ def singletonDifferences(n_max: int=49_999_999) -> int:
         n_max (int): Strictly positive integer giving the largest
                 value of n considered for the count.
             Default: 10^6 - 1
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     The number of strictly positive integers no greater than n_max
@@ -4522,15 +4540,17 @@ def singletonDifferences(n_max: int=49_999_999) -> int:
     TODO- prove this
     """
     #since = time.time()
-    ps = SimplePrimeSieve(n_max=n_max)
-    print("finished creating prime sieve")
+    #ps = SimplePrimeSieve(n_max=n_max)
+    if ps is None:
+        ps = SimplePrimeSieve()
+        print("finished creating prime sieve")
     res = 0
     if n_max >= 4:
         res += 1
         if n_max >= 16: res += 1
     #next(p_gen)
-    for p in ps.p_lst[1:]:
-        if p > n_max: break
+    for p in ps.primeGenerator(p_min=3, p_max=n_max):#ps.p_lst[1:]:
+        #if p > n_max: break
         if p & 3 == 3: res += 1
         if 4 * p <= n_max:
             res += 1
@@ -6380,7 +6400,11 @@ def reversibleNumbersCount(n_dig_max: int=9, base: int=10) -> int:
     return res
 
 # Problem 146
-def investigatingAPrimePatternList(n_max: int=150 * 10 ** 6 - 1, add_nums: List[int]=[1, 3, 7, 9, 13, 27]) -> List[int]:
+def investigatingAPrimePatternList(
+    n_max: int=150 * 10 ** 6 - 1,
+    add_nums: List[int]=[1, 3, 7, 9, 13, 27],
+    ps: Optional[SimplePrimeSieve]=None,
+) -> List[int]:
     """
     For a given list of strictly positive integers add_nums in
     strictly increasing order finds the non-negative integers n
@@ -6401,6 +6425,12 @@ def investigatingAPrimePatternList(n_max: int=150 * 10 ** 6 - 1, add_nums: List[
                 values in this list individually in order results
                 in a sequence of consecutive prime numbers.
             Default: [1, 3, 7, 9, 13, 27]
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes and checking whether integers are primes
+                or not. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
 
     Returns:
     List of integers (ints) containing all the strictly positive
@@ -6475,7 +6505,9 @@ def investigatingAPrimePatternList(n_max: int=150 * 10 ** 6 - 1, add_nums: List[
 
     # Try to make more efficient
     #ps = PrimeSPFsieve(min(10 ** 6, n_max))
-    ps = SimplePrimeSieve(min(10 ** 6, n_max))
+    if ps is None:
+        ps = SimplePrimeSieve()
+    ps.extendSieve(min(10 ** 6, n_max))
     def primeTest(num: int) -> bool:
         return ps.isPrime(
             num,
@@ -7749,7 +7781,7 @@ def evaluateProjectEulerSolutions101to150(eval_nums: Optional[Set[int]]=None) ->
     
     if 127 in eval_nums:
         since = time.time()
-        res = abcHits(c_max=119999)
+        res = abcHits(c_max=119999, ps=SimplePrimeSieve())
         print(f"Solution to Project Euler #127 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 128 in eval_nums:
@@ -7794,7 +7826,7 @@ def evaluateProjectEulerSolutions101to150(eval_nums: Optional[Set[int]]=None) ->
 
     if 136 in eval_nums:
         since = time.time()
-        res = singletonDifferences(n_max=49_999_999)
+        res = singletonDifferences(n_max=49_999_999, ps=SimplePrimeSieve())
         print(f"Solution to Project Euler #136 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 137 in eval_nums:
@@ -7885,5 +7917,5 @@ def evaluateProjectEulerSolutions101to150(eval_nums: Optional[Set[int]]=None) ->
 
 
 if __name__ == "__main__":
-    eval_nums = {123}
+    eval_nums = {136}
     evaluateProjectEulerSolutions101to150(eval_nums)
