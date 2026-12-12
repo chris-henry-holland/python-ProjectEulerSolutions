@@ -228,6 +228,7 @@ def sumsOfSquareReciprocals(
     target: CustomFraction=CustomFraction(1, 2),
     denom_min: int=2,
     denom_max: int=80,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> Set[Tuple[int]]:
     """
     Finds the distinct ways the fraction target can be constructed
@@ -252,6 +253,13 @@ def sumsOfSquareReciprocals(
                 largest integer for whose squared reciprocal
                 can appear in the sum.
             Default: 80
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to calculate the prime
+                factors of integers and generate prime the initial
+                prime numbers.
+                If not given or given as None, a PrimeSPFsieve
+                is created for this purpose.
+            Default: None
     
     Returns:
     Set of tuples of ints, where each tuple contains a distinct
@@ -310,10 +318,11 @@ def sumsOfSquareReciprocals(
         prod *= i ** 2
         i += 1
     #print(denom_max // i)
+    if ps is None:
+        ps = PrimeSPFsieve()
+    #ps = PrimeSPFsieve(n_max=denom_max // i)
 
-    ps = PrimeSPFsieve(n_max=denom_max // i)
-
-    p_set = set(ps.p_lst)
+    p_set = set(ps.primeGenerator(p_min=None, p_max=denom_max // i))
     target_denom_pf = ps.primeFactorisation(target.denominator)
     p_lst = sorted(p_set.union(target_denom_pf.keys()))
 
@@ -635,6 +644,7 @@ def sumsOfSquareReciprocalsCount(
     target: Tuple[int, int]=(1, 2),
     denom_min: int=2,
     denom_max: int=80,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
     """
     Solution to Project Euler #152
@@ -663,6 +673,13 @@ def sumsOfSquareReciprocalsCount(
                 largest integer for whose squared reciprocal
                 can appear in the sum.
             Default: 80
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to calculate the prime
+                factors of integers and generate prime the initial
+                prime numbers.
+                If not given or given as None, a PrimeSPFsieve
+                is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the number of distinct sums of square
@@ -674,6 +691,7 @@ def sumsOfSquareReciprocalsCount(
         target=CustomFraction(target[0], target[1]),
         denom_min=denom_min,
         denom_max=denom_max,
+        ps=ps,
     ))
     #for sol in sols:
     #    print(sol)
@@ -10007,7 +10025,12 @@ def evaluateProjectEulerSolutions151to200(eval_nums: Optional[Set[int]]=None) ->
 
     if 152 in eval_nums:
         since = time.time()
-        res = sumsOfSquareReciprocalsCount(target=(1, 2), denom_min=2, denom_max=80)
+        res = sumsOfSquareReciprocalsCount(
+            target=(1, 2),
+            denom_min=2,
+            denom_max=80,
+            ps=PrimeSPFsieve(),
+        )
         print(f"Solution to Project Euler #152 = {res}, calculated in {time.time() - since:.4f} seconds")
     
     if 153 in eval_nums:
@@ -10292,5 +10315,5 @@ def evaluateProjectEulerSolutions151to200(eval_nums: Optional[Set[int]]=None) ->
     return
 
 if __name__ == "__main__":
-    eval_nums = {200}
+    eval_nums = {152}
     evaluateProjectEulerSolutions151to200(eval_nums)

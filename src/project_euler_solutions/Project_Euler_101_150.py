@@ -6526,8 +6526,8 @@ def investigatingAPrimePatternList(
     curr_md = 1
     r_lst = [(0, set(range(mx_add)).difference(set(add_nums)))]
     filter_p_max = 4 * mx_add
-    for p in ps.p_lst:
-        if p > filter_p_max: break
+    for p in ps.primeGenerator(p_min=None, p_max=filter_p_max):
+        #if p > filter_p_max: break
         #print(f"p = {p}")
         prev_r_lst = r_lst
         r_lst = []
@@ -6624,7 +6624,11 @@ def investigatingAPrimePatternList(
     print(f"sum = {res}")
     """
 
-def investigatingAPrimePatternSum(n_max: int=150 * 10 ** 6 - 1, add_nums: List[int]=[1, 3, 7, 9, 13, 27]) -> int:
+def investigatingAPrimePatternSum(
+    n_max: int=150 * 10 ** 6 - 1,
+    add_nums: List[int]=[1, 3, 7, 9, 13, 27],
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #146
 
@@ -6649,6 +6653,12 @@ def investigatingAPrimePatternSum(n_max: int=150 * 10 ** 6 - 1, add_nums: List[i
                 this list individually in order results
                 in a sequence of consecutive prime numbers.
             Default: [1, 3, 7, 9, 13, 27]
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes and checking whether integers are primes
+                or not. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
 
     Returns:
     Integer (int) giving the sum over all the strictly positive
@@ -6661,7 +6671,11 @@ def investigatingAPrimePatternSum(n_max: int=150 * 10 ** 6 - 1, add_nums: List[i
     function investigatingAPrimePatternList().
     """
     #since = time.time()
-    lst = investigatingAPrimePatternList(n_max=n_max, add_nums=add_nums)
+    lst = investigatingAPrimePatternList(
+        n_max=n_max,
+        add_nums=add_nums,
+        ps=ps,
+    )
     res = sum(lst)
     #print(f"Time taken = {time.time() - since:.4f} seconds")
     return res
@@ -7885,6 +7899,7 @@ def evaluateProjectEulerSolutions101to150(eval_nums: Optional[Set[int]]=None) ->
         res = investigatingAPrimePatternSum(
             n_max=150 * 10 ** 6 - 1,
             add_nums=[1, 3, 7, 9, 13, 27],
+            ps=SimplePrimeSieve(),
         )
         print(f"Solution to Project Euler #146 = {res}, calculated in {time.time() - since:.4f} seconds")
 
@@ -7917,5 +7932,5 @@ def evaluateProjectEulerSolutions101to150(eval_nums: Optional[Set[int]]=None) ->
 
 
 if __name__ == "__main__":
-    eval_nums = {136}
+    eval_nums = {146}
     evaluateProjectEulerSolutions101to150(eval_nums)

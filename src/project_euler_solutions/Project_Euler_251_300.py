@@ -2099,7 +2099,7 @@ def smallestRoomSizeWithExactlyNTatamiFreeConfigurations(
             Default: 200
         ps (SimplePrimeSieve object or None): If given, a
                 prime sieve object used to calculate the factors
-                of itegers.
+                of integers.
                 If not given or given as None, a PrimeSPFsieve
                 is created for this purpose.
             Default: None
