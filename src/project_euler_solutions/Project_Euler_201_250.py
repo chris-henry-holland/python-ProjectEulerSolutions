@@ -1,10 +1,6 @@
 #!/usr/bin/env python
 
 from typing import (
-    Dict,
-    List,
-    Tuple,
-    Set,
     Union,
     Generator,
     Optional,
@@ -37,7 +33,7 @@ from algorithms.pseudorandom_number_generators import (
 from algorithms.geometry_algorithms import grahamScan
 
 # Problem 201
-def subsetsWithUniqueSumTotal(nums: Set[int], k: int) -> int:
+def subsetsWithUniqueSumTotal(nums: set[int], k: int) -> int:
     """
     Given a set of integers nums, finds the sum of all integers for
     which there is exactly one subset of nums with size k whose sum
@@ -188,7 +184,7 @@ def equilateralTriangleReflectionCountNumberOfWays(
     if not md3: return 0
     if n_reflect == 1: return 1
 
-    def primeFactors(num: int) -> Set[int]:
+    def primeFactors(num: int) -> set[int]:
         res = set()
         num2 = num
         if not num2 & 1:
@@ -247,7 +243,10 @@ def equilateralTriangleReflectionCountNumberOfWays(
     return res << 1
     """
 
-def distinctSquareFreeBinomialCoefficientSum(n_max: int=51) -> int:
+def distinctSquareFreeBinomialCoefficientSum(
+    n_max: int=51,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #203
 
@@ -264,6 +263,11 @@ def distinctSquareFreeBinomialCoefficientSum(n_max: int=51) -> int:
                 equal to a binomial coefficient (n choose k) is included
                 in the sum.
             Default: 51
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the sum of distinct square free integers that are
@@ -284,21 +288,24 @@ def distinctSquareFreeBinomialCoefficientSum(n_max: int=51) -> int:
         need only check the values of k not exceeding n / 2.
     """
     if n_max < 0: return 0
-    ps = SimplePrimeSieve(n_max - 1)
-    p_lst = ps.p_lst
+    if ps is None:
+        ps = SimplePrimeSieve()
+    #ps = SimplePrimeSieve(n_max - 1)
+    #p_lst = ps.p_lst
     res = {1}
     curr = [1]
     for n in range(1, n_max):
         
         prev = curr
         curr = [1]
-        i_mx = bisect.bisect_right(p_lst, n)
+        #i_mx = bisect.bisect_right(p_lst, n)
         for k in range(1, len(prev)):
             num = prev[k - 1] + prev[k]
             curr.append(num)
             if num in res: continue
-            for i in range(i_mx):
-                p = p_lst[i]
+            #for i in range(i_mx):
+            for p in ps.primeGenerator(p_min=None, p_max=n):
+                #p = p_lst[i]
                 if not num % p ** 2: break
             else: res.add(num)
         #print(curr)
@@ -306,7 +313,11 @@ def distinctSquareFreeBinomialCoefficientSum(n_max: int=51) -> int:
     return sum(res)
 
 # Problem 204
-def generalisedHammingNumberCount(typ: int=100, n_max: int=10 ** 9) -> int:
+def generalisedHammingNumberCount(
+    typ: int=100,
+    n_max: int=10 ** 9,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
     """
     Solution to Project Euler #204
 
@@ -324,14 +335,20 @@ def generalisedHammingNumberCount(typ: int=100, n_max: int=10 ** 9) -> int:
         n_max (int): Integer giving the upper bound on the generalised Hamming
                 numbers of type typ to be included in the count.
             Default: 10 ** 9
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Integer (int) giving the number of generalised Hamming numbers of type
     typ not exceeding n_max.
     """
     if n_max <= 0: return 0
-    ps = SimplePrimeSieve(typ)
-    p_lst = ps.p_lst
+    if ps is None:
+        ps = SimplePrimeSieve()
+    p_lst = list(ps.primeGenerator(p_min=None, p_max=typ))
     if not p_lst: return 1
 
     n_p = len(p_lst)
@@ -357,9 +374,9 @@ def generalisedHammingNumberCount(typ: int=100, n_max: int=10 ** 9) -> int:
 
 # Problem 205
 def probabilityDieOneSumWinsFraction(
-    die1_face_values: List[int],
+    die1_face_values: list[int],
     n_die1: int,
-    die2_face_values: List[int],
+    die2_face_values: list[int],
     n_die2: int
 ) -> CustomFraction:
     """
@@ -399,7 +416,7 @@ def probabilityDieOneSumWinsFraction(
         d2[num] = d2.get(num, 0) + 1
     n1, n2 = len(die1_face_values), len(die2_face_values)
 
-    def dieSumValues(d: Dict[int, int], n_d: int) -> Dict[int, int]:
+    def dieSumValues(d: dict[int, int], n_d: int) -> dict[int, int]:
         #print(d, n_d)
         res = {0: 1}
         curr_bin = d
@@ -446,9 +463,9 @@ def probabilityDieOneSumWinsFraction(
     return CustomFraction(res, n1 ** n_die1 * n2 ** n_die2)
 
 def probabilityDieOneSumWinsFloat(
-    die1_face_values: List[int]=[1, 2, 3, 4],
+    die1_face_values: list[int]=[1, 2, 3, 4],
     n_die1: int=9,
-    die2_face_values: List[int]=[1, 2, 3, 4, 5, 6],
+    die2_face_values: list[int]=[1, 2, 3, 4, 5, 6],
     n_die2: int=6
 ) -> float:
     """
@@ -496,7 +513,7 @@ def probabilityDieOneSumWinsFloat(
     return res.numerator / res.denominator
 
 # Problem 206
-def concealedSquare(pattern: List[Optional[int]]=[1, None, 2, None, 3, None, 4, None, 5, None, 6, None, 7, None, 8, None, 9, None, 0], base: int=10) -> List[int]:
+def concealedSquare(pattern: list[Optional[int]]=[1, None, 2, None, 3, None, 4, None, 5, None, 6, None, 7, None, 8, None, 9, None, 0], base: int=10) -> list[int]:
     """
     Solution to Project Euler #206
 
@@ -878,7 +895,7 @@ def divisorSquareSumIsSquareTotal(n_max: int=64 * 10 ** 6 - 1) -> int:
 
 # Problem 212
 def cuboidUnionVolume(
-    cuboids: List[Tuple[Tuple[int, int, int], Tuple[int, int, int]]],
+    cuboids: list[tuple[tuple[int, int, int], tuple[int, int, int]]],
 ) -> int:
     """
     Calculates the volume of the union of axis-aligned cuboids in
@@ -914,13 +931,13 @@ def cuboidUnionVolume(
     # TODO- investigate why repeats occur for triple or more intersections
     # where the two cuboids with the largest x0-value have the same x0-value.
 
-    def cuboidVolume(cuboid: Tuple[Tuple[int, int, int], Tuple[int, int, int]]) -> int:
+    def cuboidVolume(cuboid: tuple[tuple[int, int, int], tuple[int, int, int]]) -> int:
         res = 1
         for l in cuboid[1]:
             res *= l
         return res
 
-    def cuboidIntersection(cuboid1: Tuple[Tuple[int, int, int], Tuple[int, int, int]], cuboid2: Tuple[Tuple[int, int, int], Tuple[int, int, int]]) -> Optional[Tuple[Tuple[int, int, int], Tuple[int, int, int]]]:
+    def cuboidIntersection(cuboid1: tuple[tuple[int, int, int], tuple[int, int, int]], cuboid2: tuple[tuple[int, int, int], tuple[int, int, int]]) -> Optional[tuple[tuple[int, int, int], tuple[int, int, int]]]:
         res = [[], []]
         for i in range(len(cuboid1[0])):
             x1 = max(cuboid1[0][i], cuboid2[0][i])
@@ -968,13 +985,13 @@ def cuboidUnionVolume(
 
 def laggedFibonacciNDimensionalHyperCuboidGenerator(
     n_dim: int,
-    hypercuboid_smallest_coord_ranges: List[Tuple[int, int]],
-    hypercuboid_dim_ranges: List[Tuple[int, int]],
+    hypercuboid_smallest_coord_ranges: list[tuple[int, int]],
+    hypercuboid_dim_ranges: list[tuple[int, int]],
     n_hypercuboids: Optional[int]=None,
     l_fib_modulus: int=10 ** 6,
-    l_fib_poly_coeffs: List[int]=[100003, -200003, 0, 300007],
-    l_fib_lags: List[int]=[24, 55],
-) -> Generator[Tuple[List[int], List[int]], None, None]:
+    l_fib_poly_coeffs: list[int]=[100003, -200003, 0, 300007],
+    l_fib_lags: list[int]=[24, 55],
+) -> Generator[tuple[list[int], list[int]], None, None]:
     """
     Generator yielding positions and dimensions (referred to as spatial
     properties) of n_dim-dimensional axis-aligned hypercuboids in the
@@ -1087,11 +1104,11 @@ def laggedFibonacciNDimensionalHyperCuboidGenerator(
 
 def laggedFibonacciCuboidUnionVolume(
     n_cuboids: int=50000,
-    cuboid_smallest_coord_ranges: List[Tuple[int, int]]=[(0, 9999), (0, 9999), (0, 9999)],
-    cuboid_dim_ranges: List[Tuple[int, int]]=[(1, 399), (1, 399), (1, 399)],
+    cuboid_smallest_coord_ranges: list[tuple[int, int]]=[(0, 9999), (0, 9999), (0, 9999)],
+    cuboid_dim_ranges: list[tuple[int, int]]=[(1, 399), (1, 399), (1, 399)],
     l_fib_modulus: int=10 ** 6,
-    l_fib_poly_coeffs: List[int]=[100003, -200003, 0, 300007],
-    l_fib_lags: List[int]=[24, 55],
+    l_fib_poly_coeffs: list[int]=[100003, -200003, 0, 300007],
+    l_fib_lags: list[int]=[24, 55],
 ) -> int:
     """
     Solution to Project Euler #212
@@ -1186,7 +1203,7 @@ def laggedFibonacciCuboidUnionVolume(
 
 # Problem 213
 def fleaCircusExpectedNumberOfUnoccupiedSquaresFraction(
-    dims: Tuple[int, int],
+    dims: tuple[int, int],
     n_steps: int,
 ) -> CustomFraction:
     """
@@ -1219,7 +1236,7 @@ def fleaCircusExpectedNumberOfUnoccupiedSquaresFraction(
     TODO
     """
 
-    def transferFunction(pos: Tuple[int, int]) -> Tuple[Set[Tuple[int, int]], CustomFraction]:
+    def transferFunction(pos: tuple[int, int]) -> tuple[set[tuple[int, int]], CustomFraction]:
         denom = 4
         denom -= (pos[0] == 0) + (pos[0] == (dims[0] - 1)) + (pos[1] == 0) + (pos[1] == (dims[1] - 1))
         p = CustomFraction(1, denom)
@@ -1277,7 +1294,7 @@ def fleaCircusExpectedNumberOfUnoccupiedSquaresFraction(
     return res
 
 def fleaCircusExpectedNumberOfUnoccupiedSquaresFloatDirect(
-    dims: Tuple[int, int]=(30, 30),
+    dims: tuple[int, int]=(30, 30),
     n_steps: int=50,
 ) -> float:
     """
@@ -1315,7 +1332,7 @@ def fleaCircusExpectedNumberOfUnoccupiedSquaresFloatDirect(
     fleaCircusExpectedNumberOfUnoccupiedSquaresFraction().
     """
 
-    def transferFunction(pos: Tuple[int, int]) -> Tuple[Set[Tuple[int, int]], float]:
+    def transferFunction(pos: tuple[int, int]) -> tuple[set[tuple[int, int]], float]:
         denom = 4
         denom -= (pos[0] == 0) + (pos[0] == (dims[0] - 1)) + (pos[1] == 0) + (pos[1] == (dims[1] - 1))
         p = 1 / denom
@@ -1373,7 +1390,7 @@ def fleaCircusExpectedNumberOfUnoccupiedSquaresFloatDirect(
     return res
 
 def fleaCircusExpectedNumberOfUnoccupiedSquaresFloatFromFraction(
-    dims: Tuple[int, int]=(30, 30),
+    dims: tuple[int, int]=(30, 30),
     n_steps: int=50,
 ) -> float:
     """
@@ -1542,7 +1559,7 @@ def crackFreeWalls(n_rows: int=32, n_cols: int=10) -> int:
     mn_step_opt = min(step_opts)
 
     #memo = {}
-    def recur(mn_remain: int=n_cols, diff: int=0) -> Generator[Tuple[Tuple[int], Tuple[int]], None, None]:
+    def recur(mn_remain: int=n_cols, diff: int=0) -> Generator[tuple[tuple[int], tuple[int]], None, None]:
         if not mn_remain:
             if not diff:
                 yield ((), ())
@@ -1776,7 +1793,7 @@ def balancedNumberCount(
 # Problem 218
 def perfectRightAngledTriangleGenerator(
     max_hypotenuse: Optional[int]=None
-) -> Generator[Tuple[Tuple[int, int, int], bool], None, None]:
+) -> Generator[tuple[tuple[int, int, int], bool], None, None]:
     """
     Generator iterating over all perfect right-angled triangles
     in order of increasing hypotenuse length.
@@ -2009,11 +2026,11 @@ def prefixFreeCodeMinimumTotalSkewCost(
 def heighwayDragon(
     order: int=50,
     n_steps: int=10 ** 12,
-    init_pos: Tuple[int, int]=(0, 0),
-    init_direct: Tuple[int, int]=(0, 1),
-    recursive_strs: Dict[str, str]={"a": "aRbFR", "b": "LFaLb"},
+    init_pos: tuple[int, int]=(0, 0),
+    init_direct: tuple[int, int]=(0, 1),
+    recursive_strs: dict[str, str]={"a": "aRbFR", "b": "LFaLb"},
     initial_str: str="Fa",
-) -> Optional[Tuple[int, int]]:
+) -> Optional[tuple[int, int]]:
     """
     Solution to Project Euler #220
 
@@ -2091,7 +2108,7 @@ def heighwayDragon(
     basic_effects = {"L": (((0, 0), 1), 0), "R": (((0, 0), -1), 0), "F": (((1, 0), 0), 1)}
     recursive_effects = [{l: (((0, 0), 0), 0) for l in recursive_strs.keys()}]
 
-    def applyCharacter(curr_state: Tuple[Tuple[int, int], int], l: str, curr_order: int) -> Tuple[Tuple[int, int], int, int]:
+    def applyCharacter(curr_state: tuple[tuple[int, int], int], l: str, curr_order: int) -> tuple[tuple[int, int], int, int]:
         effect, n_steps = basic_effects[l] if l in basic_effects.keys() else recursive_effects[curr_order][l]
         #print(l, effect)
         new_direct = (curr_state[1] + effect[1]) % 4
@@ -2142,7 +2159,7 @@ def heighwayDragon(
     return None
 
 # Problem 121
-def calculatePrimeFactorisation(num: int) -> Dict[int, int]:
+def calculatePrimeFactorisation(num: int) -> dict[int, int]:
     """
     For a strictly positive integer, calculates its prime
     factorisation.
@@ -2185,7 +2202,7 @@ def calculateFactorsInRange(
     num: int,
     fact_min: Optional[int]=None,
     fact_max: Optional[int]=None,
-) -> Set[int]:
+) -> set[int]:
     """
     Calculates the positive integer factors of the integer num
     that are no less than fact_min (if given, otherwise 1) and
@@ -2314,7 +2331,7 @@ def nthAlexandrianInteger(n: int=15 * 10 ** 4) -> int:
 # Problem 222
 def shortestSpherePackingInTube(
     tube_radius: int=50,
-    ball_radii: List[int]=list(range(30, 51))
+    ball_radii: list[int]=list(range(30, 51))
 ) -> float:
     """
     Solution to Project Euler #222
@@ -2362,7 +2379,7 @@ def shortestSpherePackingInTube(
 # Problem 223
 def barelyAcuteIntegerSidedTrianglesAscendingPerimeterGenerator(
     max_perim: Optional[int]=None,
-) -> Generator[Tuple[int, int, int], None, None]:
+) -> Generator[tuple[int, int, int], None, None]:
     """
     Generator iterating over all barely acute integer sided triangles
     in increasing order of perimeter, for which (if specified) the
@@ -2414,7 +2431,7 @@ def barelyAcuteIntegerSidedTrianglesAscendingPerimeterGenerator(
     B = [[1, 2, 2], [2, 1, 2], [2, 2, 3]]
     C = [[-1, 2, 2], [-2, 1, 2], [-2, 2, 3]]
 
-    def matrixMultiplyVector(M: List[List[int]], v: List[int]) -> List[int]:
+    def matrixMultiplyVector(M: list[list[int]], v: list[int]) -> list[int]:
         return [sum(x * y for x, y in zip(row, v)) for row in M]
 
     #seen = {(1, 0, 0), (1, 1, 1)}
@@ -2493,7 +2510,7 @@ def countBarelyAcuteIntegerSidedTrianglesUpToMaxPerimeter(
     B = [[1, 2, 2], [2, 1, 2], [2, 2, 3]]
     C = [[-1, 2, 2], [-2, 1, 2], [-2, 2, 3]]
 
-    def matrixMultiplyVector(M: List[List[int]], v: List[int]) -> List[int]:
+    def matrixMultiplyVector(M: list[list[int]], v: list[int]) -> list[int]:
         return [sum(x * y for x, y in zip(row, v)) for row in M]
 
     #seen = {(1, 0, 0), (1, 1, 1)}
@@ -2520,7 +2537,7 @@ def countBarelyAcuteIntegerSidedTrianglesUpToMaxPerimeter(
 # Problem 224
 def barelyObtuseIntegerSidedTrianglesAscendingPerimeterGenerator(
     max_perim: Optional[int]=None,
-) -> Generator[Tuple[int, int, int], None, None]:
+) -> Generator[tuple[int, int, int], None, None]:
     """
     Generator iterating over all barely obtuse integer sided triangles
     in increasing order of perimeter, for which (if specified) the
@@ -2572,7 +2589,7 @@ def barelyObtuseIntegerSidedTrianglesAscendingPerimeterGenerator(
     B = [[1, 2, 2], [2, 1, 2], [2, 2, 3]]
     C = [[-1, 2, 2], [-2, 1, 2], [-2, 2, 3]]
 
-    def matrixMultiplyVector(M: List[List[int]], v: List[int]) -> List[int]:
+    def matrixMultiplyVector(M: list[list[int]], v: list[int]) -> list[int]:
         return [sum(x * y for x, y in zip(row, v)) for row in M]
 
     #seen = {(1, 0, 0), (1, 1, 1)}
@@ -2650,7 +2667,7 @@ def countBarelyObtuseIntegerSidedTrianglesUpToMaxPerimeter(
     B = [[1, 2, 2], [2, 1, 2], [2, 2, 3]]
     C = [[-1, 2, 2], [-2, 1, 2], [-2, 2, 3]]
 
-    def matrixMultiplyVector(M: List[List[int]], v: List[int]) -> List[int]:
+    def matrixMultiplyVector(M: list[list[int]], v: list[int]) -> list[int]:
         return [sum(x * y for x, y in zip(row, v)) for row in M]
 
     #seen = {(1, 0, 0), (1, 1, 1)}
@@ -2676,7 +2693,7 @@ def countBarelyObtuseIntegerSidedTrianglesUpToMaxPerimeter(
 
 # Problem 225
 def tribonacciOddNonDivisorGenerator(
-    init_terms: Tuple[int, int, int]=(1, 1, 1),
+    init_terms: tuple[int, int, int]=(1, 1, 1),
 ) -> Generator[int, None, None]:
     """
     Generator iterating over the strictly positive odd integers
@@ -2742,7 +2759,7 @@ def tribonacciOddNonDivisorGenerator(
             #t[True] = True
     return
 
-def nthSmallestTribonacciOddNonDivisors(odd_non_divisor_number: int=124, init_terms: Tuple[int, int, int]=(1, 1, 1)) -> int:
+def nthSmallestTribonacciOddNonDivisors(odd_non_divisor_number: int=124, init_terms: tuple[int, int, int]=(1, 1, 1)) -> int:
     """
     Solution to Project Euler #225
 
@@ -3088,9 +3105,9 @@ def chaseGameExpectedNumberOfTurns(
 
 # Problem 228
 def convexPolygonsAroundOriginMinkowskiSum(
-    poly1: List[Tuple[float, float]],
-    poly2: List[Tuple[float, float]],
-) -> List[Tuple[float, float]]:
+    poly1: list[tuple[float, float]],
+    poly2: list[tuple[float, float]],
+) -> list[tuple[float, float]]:
     """
     Calculates the polygon representing the Minkowski sum of
     the convex polygons that enclose the origin poly1 and
@@ -3151,7 +3168,7 @@ def convexPolygonsAroundOriginMinkowskiSum(
     
     return grahamScan(v_lst, include_border_points=True)
 """
-def regularPolygonMinkowskiSum(vertex_counts: List[int]) -> List[Tuple[float, float]]:
+def regularPolygonMinkowskiSum(vertex_counts: list[int]) -> list[tuple[float, float]]:
     poly_lst = []
     for cnt in vertex_counts:
         lst = []
@@ -3192,7 +3209,7 @@ def regularPolygonMinkowskiSum(vertex_counts: List[int]) -> List[Tuple[float, fl
 """
 
 def regularPolygonMinkowskiSumSideCount(
-    vertex_counts: List[int]=list(range(1864, 1910)),
+    vertex_counts: list[int]=list(range(1864, 1910)),
 ) -> int:
     """
     Solution to Project Euler #228
@@ -3249,7 +3266,7 @@ def regularPolygonMinkowskiSumSideCount(
 
 # Problem 229
 def fourRepresentationsUsingSquaresCount(
-    mults: List[int]=[1, 2, 3, 7],
+    mults: list[int]=[1, 2, 3, 7],
     num_max: int=2 * 10 ** 9,
 ) -> int:
     """
@@ -3424,7 +3441,7 @@ def fourSquaresRepresentationCountSpecialised(
 def fibonacciWordsSum(
     A: int=1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679,
     B: int=8214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196,
-    poly_coeffs: Tuple[int]=(127, 19),
+    poly_coeffs: tuple[int]=(127, 19),
     exp_base: int=7,
     n_max: int=17,
     base: int=10
@@ -3491,7 +3508,8 @@ def fibonacciWordsSum(
 def binomialCoefficientPrimeFactorisation(
     n: int,
     k: int,
-) -> Dict[int, int]:
+    ps: Optional[SimplePrimeSieve]=None,
+) -> dict[int, int]:
     """
     Calculates the prime factorisation of the binomial
     coefficient n choose k.
@@ -3502,6 +3520,13 @@ def binomialCoefficientPrimeFactorisation(
                 which k items are to be selected.
         k (int): Integer between 0 and n inclusive giving the
                 number of items that are to be selected.
+            
+        Optional named:
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
 
     Returns:
     Dictionary whose keys are prime numbers that divide n
@@ -3512,12 +3537,14 @@ def binomialCoefficientPrimeFactorisation(
     Outline of rationale:
     TODO
     """
-    ps = SimplePrimeSieve(n)
+    
     k2 = n - k
     res = {}
     if n < 0 or k < 0 or k2 < 0:
         return res
-    for p in ps.p_lst:
+    if ps is None:
+        ps = SimplePrimeSieve()
+    for p in ps.primeGenerator(p_min=None, p_max=n):
         cnt = 0
         n2 = n
         while n2:
@@ -3533,6 +3560,7 @@ def binomialCoefficientPrimeFactorisation(
 def binomialCoefficientPrimeFactorisationSum(
     n: int=20 * 10 ** 6,
     k: int=15 * 10 ** 6,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> int:
     """
     Solution to Project Euler #231
@@ -3552,6 +3580,11 @@ def binomialCoefficientPrimeFactorisationSum(
         k (int): Integer between 0 and n inclusive giving the
                 number of items that are to be selected.
             Default: 15 * 10 ** 6
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to iterate over the
+                primes. If not given or given as None, a new
+                SimplePrimeSieve is created for this purpose.
+            Default: None
 
     Returns:
     Integer giving the sum of the terms in the prime factorisation
@@ -3561,8 +3594,9 @@ def binomialCoefficientPrimeFactorisationSum(
     See outline of rationale section of documentation for function
     binomialCoefficientPrimeFactorisation().
     """
-
-    res = sum(p * f for p, f in binomialCoefficientPrimeFactorisation(n, k).items())
+    if ps is None:
+        ps = SimplePrimeSieve()
+    res = sum(p * f for p, f in binomialCoefficientPrimeFactorisation(n, k, ps=ps).items())
     return res
 
 # Problem 232
@@ -3794,8 +3828,8 @@ def probabilityPlayer2WinsFloat(points_required: int=100) -> CustomFraction:
 
 # Problem 233
 def factorisationsFromPrimeFactorisationGenerator(
-    prime_factorisation: Dict[int, int],
-) -> Generator[Dict[int, int], None, None]:
+    prime_factorisation: dict[int, int],
+) -> Generator[dict[int, int], None, None]:
     """
     Generator iterating over the prime factorisations
     of the strictly positive integer factors of the
@@ -3827,7 +3861,7 @@ def factorisationsFromPrimeFactorisationGenerator(
     #print(p_lst, f_lst)
 
     curr = {}
-    def recur(idx: int, num: int, prev: int=2) -> Generator[Dict[int, int], None, None]:
+    def recur(idx: int, num: int, prev: int=2) -> Generator[dict[int, int], None, None]:
         #print(idx, num, prev, curr)
         if idx == n_p:
             #print("hi2")
@@ -3867,7 +3901,7 @@ def factorisationsFromPrimeFactorisationGenerator(
 
 def factorisationsGenerator(
     num: int,
-) -> Generator[Dict[int, int], None, None]:
+) -> Generator[dict[int, int], None, None]:
     """
     Generator iterating over the prime factorisations
     of the strictly positive integer factors of the
@@ -4039,7 +4073,7 @@ def circleInscribedSquareSideLengthWithLatticePointCount(
     print(len(p_r1_lst))
     #n_p_r1 = len(p_r1_lst)
 
-    def primeProductGenerator(pow_opts: Dict[int, int], p_lst: List[int], mx: int) -> Generator[int, None, None]:
+    def primeProductGenerator(pow_opts: dict[int, int], p_lst: list[int], mx: int) -> Generator[int, None, None]:
         pow_lst = []
         for num in reversed(sorted(pow_opts.keys())):
             f = pow_opts[num]
@@ -4241,8 +4275,8 @@ def arithmeticGeometricSeries(
 
 # Problem 236
 def luxuryHamperPossibleMValues(
-    pairs: List[Tuple[int, int]]=[(5248, 640), (1312, 1888), (2624, 3776), (5760, 3776), (3936, 5664)],
-) -> List[CustomFraction]:
+    pairs: list[tuple[int, int]]=[(5248, 640), (1312, 1888), (2624, 3776), (5760, 3776), (3936, 5664)],
+) -> list[CustomFraction]:
     """
     For the numbers of the different products supplied by
     the two suppliers A and B given by pairs, calculates
@@ -4549,7 +4583,7 @@ def luxuryHamperPossibleMValues(
     return sorted(res)
 
 def largestLuxuryHamperPossibleMValue(
-    pairs: List[Tuple[int, int]]=[(5248, 640), (1312, 1888), (2624, 3776), (5760, 3776), (3936, 5664)],
+    pairs: list[tuple[int, int]]=[(5248, 640), (1312, 1888), (2624, 3776), (5760, 3776), (3936, 5664)],
 ) -> Optional[CustomFraction]:
     """
     Solution to Project Euler #236
@@ -4663,7 +4697,7 @@ def playingBoardTourCount(
     states_dict = {}
 
     state_memo = {}
-    def getStateIndex(state_raw: Tuple[int]) -> int:
+    def getStateIndex(state_raw: tuple[int]) -> int:
         #idx_dict = {}
         args = tuple(state_raw)
         if args in state_memo.keys():
@@ -4687,13 +4721,13 @@ def playingBoardTourCount(
         state_memo[args] = idx
         return idx
 
-    #def addTransferEdge(state1: Tuple[int], state2: Tuple[int], qty: int=1) -> None:
+    #def addTransferEdge(state1: tuple[int], state2: tuple[int], qty: int=1) -> None:
     #    idx1, idx2 = map(getStateIndex, (state1, state2))
     #    while len(transfer_adj) <= idx1:
     #        transfer_adj.append({})
     #    transfer_adj[idx1][idx2] = transfer_adj[idx1].get(idx2, 0) + qty
 
-    def getTransferOutEdges(state_idx: int) -> Dict[int, int]:
+    def getTransferOutEdges(state_idx: int) -> dict[int, int]:
         state = states[state_idx]
         m = len(state)
         t_dict = {}
@@ -4787,7 +4821,7 @@ def playingBoardTourCount(
         
 
 
-    def createTransferAdj(start_states: List[Tuple[int]]) -> List[Dict[int, int]]:
+    def createTransferAdj(start_states: list[tuple[int]]) -> list[dict[int, int]]:
         seen = set()
         qu = deque()
         adj = []
@@ -4807,7 +4841,7 @@ def playingBoardTourCount(
             #print([(states[idx2], f) for idx2, f in adj[idx].items()])
         return adj
     """
-    def transferFunction(state: Tuple[int]) -> Generator[Tuple[Tuple[int], int], None, None]:
+    def transferFunction(state: tuple[int]) -> Generator[tuple[tuple[int], int], None, None]:
         if state == (1, 1, 0, 0):
             yield ((1, 1, 2, 2), 1)
             yield ((1, 0, 0, 1), 1)
@@ -4850,7 +4884,7 @@ def playingBoardTourCount(
     n_states = len(states)
     #print(states)
     #print(f"number of distinct reachable states = {n_states}")
-    def multiplyStateAdj(state_adj1: List[Dict[int, int]], state_adj2: List[Dict[int, int]]) -> List[Dict[int, int]]:
+    def multiplyStateAdj(state_adj1: list[dict[int, int]], state_adj2: list[dict[int, int]]) -> list[dict[int, int]]:
         res = [{} for _ in range(n_states)]
         for idx1 in range(n_states):
             for idx2, f2 in state_adj1[idx1].items():
@@ -4859,7 +4893,7 @@ def playingBoardTourCount(
                     if res_md is not None: res[idx1][idx3] %= res_md
         return res
     
-    def applyStateAdj(state_adj: List[Dict[int, int]], state_f_dict: Dict[int, int]) -> Dict[int, int]:
+    def applyStateAdj(state_adj: list[dict[int, int]], state_f_dict: dict[int, int]) -> dict[int, int]:
         res = {}
         for idx, f in state_f_dict.items():
             for idx2, f2 in state_adj[idx].items():
@@ -5072,7 +5106,7 @@ def infiniteStringTourDigitSumStartSum(
     #for idx in range(11):
     #    print(idx, getDigit(idx))
 
-    def getTermCounts(idx: int) -> Tuple[List[int], List[int], List[int]]:
+    def getTermCounts(idx: int) -> tuple[list[int], list[int], list[int]]:
         #print(idx, len(terms))
         num = terms[idx]
         lst = []
@@ -5087,7 +5121,7 @@ def infiniteStringTourDigitSumStartSum(
             digs_cumu.append(digs_cumu[-1] + d)
         return lst, digs_cumu, z_cumu
     
-    def calculateIndexStartCounts(start_idx: int, prefixes: List[int]) -> int:
+    def calculateIndexStartCounts(start_idx: int, prefixes: list[int]) -> int:
         #print(start_idx, prefixes)
         n_max2 = n_max + (prefixes[0] if prefixes else 0)
 
@@ -5352,6 +5386,7 @@ def partialDerangementProbability(
 def partialPrimeDerangementProbabilityFraction(
     n_max: int,
     n_primes_deranged: int,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> CustomFraction:
     """
     Calculates the probability that a randomly selected permutation
@@ -5371,6 +5406,13 @@ def partialPrimeDerangementProbabilityFraction(
                 a different location in
                 the list by the selected permutation whose
                 probability is to be calculated.
+
+        Optional named:
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to evaluate the prime
+                counting function. If not given or given as None,
+                a new SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     CustomFraction object representing the rational number giving
@@ -5390,8 +5432,10 @@ def partialPrimeDerangementProbabilityFraction(
     (calculated using a prime sieve) and n_subset_deranged equal
     to n_primes_deranged.
     """
-    ps = SimplePrimeSieve(n_max)
-    n_p = bisect.bisect_right(ps.p_lst, n_max)
+    if ps is None:
+        ps = SimplePrimeSieve(n_max)
+    #n_p = bisect.bisect_right(ps.p_lst, n_max)
+    n_p = ps.primeCountingFunction(n_max)
     #print(n_p)
     res = partialDerangementProbability(n_max, n_p, n_primes_deranged)
     return res
@@ -5399,6 +5443,7 @@ def partialPrimeDerangementProbabilityFraction(
 def partialPrimeDerangementProbabilityFloat(
     n_max: int=100,
     n_primes_deranged: int=22,
+    ps: Optional[SimplePrimeSieve]=None,
 ) -> float:
     """
     Solution to Project Euler #239
@@ -5412,7 +5457,7 @@ def partialPrimeDerangementProbabilityFloat(
     selected.
 
     Args:
-        Required positional:
+        Optional named:
         n_max (int): Non-negative integer giving the largest integer
                 included in the list.
         n_primes_deranged (int): Non-negative integer giving the
@@ -5420,6 +5465,11 @@ def partialPrimeDerangementProbabilityFloat(
                 a different location in
                 the list by the selected permutation whose
                 probability is to be calculated.
+        ps (SimplePrimeSieve object or None): If given, a
+                prime sieve object used to evaluate the prime
+                counting function. If not given or given as None,
+                a new SimplePrimeSieve is created for this purpose.
+            Default: None
     
     Returns:
     Float representing the real number giving the probability that a
@@ -5438,6 +5488,7 @@ def partialPrimeDerangementProbabilityFloat(
     res = partialPrimeDerangementProbabilityFraction(
         n_max,
         n_primes_deranged,
+        ps=ps,
     )
     #print(res)
     return res.numerator / res.denominator
@@ -5516,7 +5567,7 @@ def topDiceSumCombinations(
         #print(memo)
         return res
 
-    def diceSumCombinationsMinimumDieScoreGenerator(target_score: int, n_dice: int) -> Generator[Tuple[int, int, int], None, None]:
+    def diceSumCombinationsMinimumDieScoreGenerator(target_score: int, n_dice: int) -> Generator[tuple[int, int, int], None, None]:
         # yields: min die score, number of that min die score, frequency
         #target_score -= n_dice
         mx_mn_die = target_score // n_dice
@@ -5573,7 +5624,7 @@ def divisorFunction(
 def halfIntegerPerfectionQuotients(
     n_max: int=10 ** 18,
     ps: Optional[SimplePrimeSieve]=None,
-) -> List[int]:
+) -> list[int]:
     """
     Calculates the strictly positive integers no greater
     than n_max whose perfection quotient is an integer
@@ -5643,7 +5694,7 @@ def halfIntegerPerfectionQuotients(
         return
     """
     memo = {}
-    def primePowerSigmaPrimeFactorisation(p: int, exp: int) -> Dict[int, int]:
+    def primePowerSigmaPrimeFactorisation(p: int, exp: int) -> dict[int, int]:
         args = (p, exp)
         if args in memo.keys(): return memo[args]
         sigma = (p ** (exp + 1) - 1) // (p - 1)
@@ -5669,7 +5720,7 @@ def halfIntegerPerfectionQuotients(
             raise ValueError(f"{p} is not prime")
         return p_dict[p]
         
-    def search(n_max: int, numerator: int) -> List[int]:
+    def search(n_max: int, numerator: int) -> list[int]:
         res = []
         numer_pf = primeFactorisation(numerator)
 
@@ -6056,8 +6107,8 @@ def smallestDenominatorWithSmallerResilience(
 
 # Problem 244
 def sliderPuzzleShortestPathsChecksumValue(
-    init_state: List[List[int]]=[[0, 1, 2, 2], [1, 1, 2, 2], [1, 1, 2, 2], [1, 1, 2, 2]],
-    final_state: List[List[int]]=[[0, 2, 1, 2], [2, 1, 2, 1], [1, 2, 1, 2], [2, 1, 2, 1]],
+    init_state: list[list[int]]=[[0, 1, 2, 2], [1, 1, 2, 2], [1, 1, 2, 2], [1, 1, 2, 2]],
+    final_state: list[list[int]]=[[0, 2, 1, 2], [2, 1, 2, 1], [1, 2, 1, 2], [2, 1, 2, 1]],
     checksum_mult: int=243,
     checksum_md: int=10 ** 8 + 7,
 ) -> int:
@@ -6220,10 +6271,10 @@ def sliderPuzzleShortestPathsChecksumValue(
     def gridIndex2FlatIndex(i1: int, i2: int) -> int:
         return i1 * shape[1] + i2
     
-    def flatIndex2GridIndex(idx: int) -> Tuple[int, int]:
+    def flatIndex2GridIndex(idx: int) -> tuple[int, int]:
         return divmod(idx, shape[1])
 
-    def encodeState(state: List[List[int]]) -> Tuple[int, int]:
+    def encodeState(state: list[list[int]]) -> tuple[int, int]:
         z_pos = None
         bm = 0
         for i1 in reversed(range(shape[0])):
@@ -6256,7 +6307,7 @@ def sliderPuzzleShortestPathsChecksumValue(
     
     incrs = [-shape[1], shape[1], -1, 1]
 
-    def move(state: Tuple[int, int]) -> Generator[Tuple[str, Tuple[int, int]], None, None]:
+    def move(state: tuple[int, int]) -> Generator[tuple[str, tuple[int, int]], None, None]:
         i1, i2 = flatIndex2GridIndex(state[0])
         bm = state[1]
         
@@ -6391,7 +6442,7 @@ def compositeCoresilienceAReciprocalSum(
             n_miller_rabin_trials=10,
         )
 
-    #def eulerTotientFunction(pf: Dict[int, int]) -> int:
+    #def eulerTotientFunction(pf: dict[int, int]) -> int:
     #    res = 1
     #    for p, f in pf.items():
     #        res *= p - 1
@@ -6693,7 +6744,7 @@ def latticePointsAtTangentsToEllipseLatticePoints(
 
 # Problem 247
 def squaresUnderHyperbola(
-    target_index: Tuple[int, int]=(3, 3),
+    target_index: tuple[int, int]=(3, 3),
 ) -> int:
     """
     Solution to Project Euler #247
@@ -6733,7 +6784,7 @@ def squaresUnderHyperbola(
     Outline of rationale:
     TODO
     """
-    def calculateLength(pos: Tuple[float]) -> float:
+    def calculateLength(pos: tuple[float]) -> float:
         d = pos[0] - pos[1]
         return .5 * (math.sqrt(d ** 2 + 4) - (pos[0] + pos[1]))
 
@@ -6758,7 +6809,7 @@ def squaresUnderHyperbola(
 
 
 # Problem 248
-def factorialPrimeFactorisation(n: int) -> Dict[int, int]:
+def factorialPrimeFactorisation(n: int) -> dict[int, int]:
     """
     Calculates the prime factorisation of n! (n factorial).
 
@@ -6780,7 +6831,7 @@ def factorialPrimeFactorisation(n: int) -> Dict[int, int]:
             pf[p] = pf.get(p, 0) + f
     return pf
 
-def numbersWithEulerTotientFunctionNFactorial(n: int) -> List[int]:
+def numbersWithEulerTotientFunctionNFactorial(n: int) -> list[int]:
     """
     Calculates all strictly positive integers whose Euler totient
     function value is exactly equal to n! (n factorial).
@@ -7074,7 +7125,7 @@ def numberToItsOwnPowerSubsetDivisibleByNumberCount(
 ##############
 project_euler_num_range = (201, 250)
 
-def evaluateProjectEulerSolutions201to250(eval_nums: Optional[Set[int]]=None) -> None:
+def evaluateProjectEulerSolutions201to250(eval_nums: Optional[set[int]]=None) -> None:
     if not eval_nums:
         eval_nums = set(range(project_euler_num_range[0], project_euler_num_range[1] + 1))
 
@@ -7091,12 +7142,19 @@ def evaluateProjectEulerSolutions201to250(eval_nums: Optional[Set[int]]=None) ->
 
     if 203 in eval_nums:
         since = time.time()
-        res = distinctSquareFreeBinomialCoefficientSum(n_max=51)
+        res = distinctSquareFreeBinomialCoefficientSum(
+            n_max=51,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #203 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 204 in eval_nums:
         since = time.time()
-        res = generalisedHammingNumberCount(typ=100, n_max=10 ** 9)
+        res = generalisedHammingNumberCount(
+            typ=100,
+            n_max=10 ** 9,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #204 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 205 in eval_nums:
@@ -7253,7 +7311,11 @@ def evaluateProjectEulerSolutions201to250(eval_nums: Optional[Set[int]]=None) ->
 
     if 231 in eval_nums:
         since = time.time() 
-        res = binomialCoefficientPrimeFactorisationSum(n=20 * 10 ** 6, k=15 * 10 ** 6)
+        res = binomialCoefficientPrimeFactorisationSum(
+            n=20 * 10 ** 6,
+            k=15 * 10 ** 6,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #231 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 232 in eval_nums:
@@ -7295,7 +7357,11 @@ def evaluateProjectEulerSolutions201to250(eval_nums: Optional[Set[int]]=None) ->
 
     if 239 in eval_nums:
         since = time.time() 
-        res = partialPrimeDerangementProbabilityFloat(n_max=100, n_primes_deranged=22)
+        res = partialPrimeDerangementProbabilityFloat(
+            n_max=100,
+            n_primes_deranged=22,
+            ps=SimplePrimeSieve(),
+        )
         print(f"Solution to Project Euler #239 = {res}, calculated in {time.time() - since:.4f} seconds")
 
     if 240 in eval_nums:
@@ -7368,5 +7434,5 @@ def evaluateProjectEulerSolutions201to250(eval_nums: Optional[Set[int]]=None) ->
     #print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {241}
+    eval_nums = {239}
     evaluateProjectEulerSolutions201to250(eval_nums)
