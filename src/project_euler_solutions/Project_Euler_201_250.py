@@ -6453,9 +6453,11 @@ def compositeCoresilienceAReciprocalSum(
     #p_mx0 = isqrt(n_max)
     res = 0
     #found = []
+    p_lst = []
     for p in ps.primeGenerator():
         num = p ** 2 - p + 1
-        #if num > n_max: break
+        if num > n_max: break
+        p_lst.append(p)
         fact_mn = 2 * p - 1
         fact_mx = n_max // p + p + 1
         if fact_mx < fact_mn: break
@@ -6470,14 +6472,14 @@ def compositeCoresilienceAReciprocalSum(
     ref = 257 * 359
     def recur(num: int, phi: int, n_remain_p: int, prev_p_idx: int=None) -> int:
         res = 0
-        prev_p = ps.p_lst[prev_p_idx] if prev_p_idx is not None else 2
+        prev_p = p_lst[prev_p_idx] if prev_p_idx is not None else 2
         if n_remain_p == 1:
             #d = num * phi - phi + num
             #mx = n_max + phi - (phi * n_max - 1) // num + 1#(n_max - phi) // (num - phi)
             
             #mult_mn = (prev_p + phi) // (num - phi) + 1
             p_mx3 = n_max // num
-            if p_mx3 > ps.p_lst[-1]:
+            if p_mx3 > p_lst[-1]:
                 fact_mn = (num - phi) * ((2 if prev_p is None else prev_p) + 1) + phi
                 fact_mx = ((num - phi) * n_max) // num + phi
                 for fact in calculateFactorsInRange(num * phi - phi + num, fact_min=fact_mn, fact_max=fact_mx):
@@ -6492,12 +6494,12 @@ def compositeCoresilienceAReciprocalSum(
                     #print(ans, num, phi, p, phi2, ans - phi2, ans - 1, (num - phi) * p + phi)
                     res += ans
                 return res
-            p_idx_ub = bisect.bisect_right(ps.p_lst, p_mx3)
+            p_idx_ub = bisect.bisect_right(p_lst, p_mx3)
             prod = num * phi - phi + num
             #if num == ref:
             #    print(num, phi, p_mx3, prod)
             for p_idx in range(prev_p_idx, p_idx_ub):
-                p = ps.p_lst[p_idx]
+                p = p_lst[p_idx]
                 fact = (num - phi) * p + phi
                 if num == ref and p == 1057477:
                     ans = num * p
@@ -6542,13 +6544,13 @@ def compositeCoresilienceAReciprocalSum(
                 res += ans
             return res
             """
-        #j0 = 1 if prev_p is None else bisect.bisect_right(ps.p_lst, prev_p)
+        #j0 = 1 if prev_p is None else bisect.bisect_right(p_lst, prev_p)
         j0 = prev_p_idx + 1 if prev_p_idx is not None else 1
         p_mx2 = integerNthRoot(n_max // num, n_remain_p)
         res2 = 0
         #if n_remain_p == 4: print(f"num = {num}, n_max = {n_max}, p_mx = {p_mx2}")
-        for j in range(j0, len(ps.p_lst)):
-            p = ps.p_lst[j]
+        for j in range(j0, len(p_lst)):
+            p = p_lst[j]
             if p > p_mx2: break
             if prev_p_idx is None:
                 since1 = time.time()
@@ -7434,5 +7436,5 @@ def evaluateProjectEulerSolutions201to250(eval_nums: Optional[set[int]]=None) ->
     #print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {239}
+    eval_nums = {245}
     evaluateProjectEulerSolutions201to250(eval_nums)
