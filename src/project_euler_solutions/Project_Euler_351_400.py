@@ -1737,6 +1737,49 @@ def sphereIntegerPointsManhattanDistanceToOriginSum(
         #print(f"rem = {rem}, cnt = {cnt}, term = {term}")
     return (res * 6) << pow2
 
+# Problem 362
+def squareFreeFactorsCountFromPrimeFactorisationPowers(
+    power_freqs: list[int],
+) -> int:
+    pows0 = []
+    for exp, f in enumerate(power_freqs, start=1):
+        pows0.extend([exp] * f)
+    return 0
+
+def squareFreeFactorsCountSum(
+    mn: int=2,
+    mx: int=10 ** 10,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
+    if ps is None:
+        ps = PrimeSPFsieve()
+    mn = max(mn, 2)
+    if mn > mx: return 0
+    ps.extendSieve(mx)
+    seen_pow_freqs = {}
+    pow_ff = {}
+    res = 0
+    for num in range(mn, mx + 1):
+        pf = ps.primeFactorisation(num)
+        exp_mx = max(pf.values())
+        freqs = [0] * exp_mx
+        for f in pf.values():
+            freqs[f - 1] += 1
+        freqs_tup = tuple(freqs)
+        if freqs_tup in seen_pow_freqs.keys():
+            res += seen_pow_freqs[freqs_tup]
+            pow_ff[freqs_tup] += 1
+            continue
+        cnt = squareFreeFactorsCountFromPrimeFactorisationPowers(freqs)
+        seen_pow_freqs[freqs_tup] = cnt
+        pow_ff[freqs_tup] = 1
+        res += cnt
+    #print(pow_ff)
+    #print(seen_pow_freqs)
+    print(len(seen_pow_freqs))
+    return res
+    
+
 ##############
 project_euler_num_range = (351, 400)
 
@@ -1821,15 +1864,24 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
     if 360 in eval_nums:
         since = time.time()
         res = sphereIntegerPointsManhattanDistanceToOriginSum(
-            rad=10 ** 10,
+            rad=10 ** 7,
             ps=PrimeSPFsieve(),
         )
         print(f"Solution to Project Euler #360 = {res}, calculated in {time.time() - since:.4f} seconds")
 
+    if 362 in eval_nums:
+        since = time.time()
+        res = squareFreeFactorsCountSum(
+            mn=2,
+            mx=10 ** 10,
+            ps=PrimeSPFsieve(),
+        )
+        print(f"Solution to Project Euler #362 = {res}, calculated in {time.time() - since:.4f} seconds")
+
     print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {355}
+    eval_nums = {362}
     evaluateProjectEulerSolutions351to400(eval_nums)
 
 #num = (1 << 15) - 1
