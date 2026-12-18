@@ -1760,6 +1760,8 @@ def squareFreeFactorsCountSum(
     pow_ff = {}
     res = 0
     for num in range(mn, mx + 1):
+        if not num % 10 ** 5:
+            print(f"num = {num}")
         pf = ps.primeFactorisation(num)
         exp_mx = max(pf.values())
         freqs = [0] * exp_mx
@@ -1779,6 +1781,105 @@ def squareFreeFactorsCountSum(
     print(len(seen_pow_freqs))
     return res
     
+# Problem 365
+def binomialModuloPrime(
+    n: int,
+    k: int,
+    p: int,
+) -> int:
+    """
+    Calculates n choose k modulo p for non-negative n
+
+    Uses Lucas's theorem
+    """
+    if n < 0:
+        raise ValueError("binomialModuloPrime() only accepts non-negative n")
+    if k < 0 or k > n: return 0
+    n2, k2 = n, k
+    k2 = min(k2, n - k2)
+    res = 1
+    while k2:
+        n2, d_n = divmod(n2, p)
+        k2, d_k = divmod(k2, p)
+        if d_k > d_n: return 0
+        res = (res * math.comb(d_n, d_k)) % p
+    return res
+
+def solveCoprimeSimultaneousLinearCongruences(
+    congruences: list[tuple[int, int]],
+    check_coprime: bool=True,
+) -> tuple[int, int]:
+
+    n_cong = len(congruences)
+    if check_coprime:
+        for i1 in range(n_cong - 1):
+            md1 = congruences[i1][0]
+            for i2 in range(i1 + 1, n_cong):
+                if gcd(md1, congruences[i2][0]) > 1:
+                    raise ValueError("The moduli in congruences must "
+                                    "be pairwise coprime.")
+    md_cumu = [1] * (n_cong + 1)
+    for i in reversed(range(n_cong)):
+        md_cumu[i] = md_cumu[i + 1] * congruences[i][0]
+    M_curr = 1
+    res = 0#[0, 0]
+    for i, cong in enumerate(congruences):
+        #print(cong)
+        M = M_curr * md_cumu[i + 1]
+        y = solveLinearCongruence(M, 1, cong[0])
+        if y < 0:
+            raise ValueError("The moduli in congruences must "
+                            "be pairwise coprime.")
+        #print(res, cong[1], M, y)
+        res = (res + cong[1] * M * y) % md_cumu[0]
+        M_curr *= cong[0]
+    return (md_cumu[0], res)
+
+def binomialModuloPrimeProduct(
+    n: int,
+    k: int,
+    p_list: list[int],
+) -> int:
+    if len(set(p_list)) != len(p_list):
+        raise ValueError("p_list must contain distinct primes")
+    congruences = [(p, binomialModuloPrime(n, k, p)) for p in p_list]
+    return solveCoprimeSimultaneousLinearCongruences(
+        congruences,
+        check_coprime=False,
+    )[1]
+
+def binomialModuloPrimeProductSum(
+    n: int=10 ** 18,
+    k: int=10 ** 9,
+    n_p: int=3,
+    p_min: int=1001,
+    p_max: int=4999,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
+    """
+    Solution to Project Euler #365
+    """
+    if ps is None:
+        ps = SimplePrimeSieve()
+    val_lst = []
+    for p in ps.primeGenerator(p_max, p_min):
+        val_lst.append((p, binomialModuloPrime(n, k, p)))
+    n_val = len(val_lst)
+
+    congruences = [()] * n_p
+    def recur(idx: int=0, i_min: int=0) -> int:
+        if idx == n_p:
+            #print(congruences)
+            return solveCoprimeSimultaneousLinearCongruences(congruences, check_coprime=False)[1]
+        res = 0
+        for i in range(i_min, n_val - (n_p - idx) + 1):
+            if not idx:
+                print(f"i1 = {i} (of {n_val})")
+            congruences[idx] = val_lst[i]
+            res += recur(idx=idx + 1, i_min=i + 1)
+        return res
+    return recur(idx=0, i_min=0)
+
 
 ##############
 project_euler_num_range = (351, 400)
@@ -1873,15 +1974,27 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
         since = time.time()
         res = squareFreeFactorsCountSum(
             mn=2,
-            mx=10 ** 10,
+            mx=10 ** 8,
             ps=PrimeSPFsieve(),
         )
         print(f"Solution to Project Euler #362 = {res}, calculated in {time.time() - since:.4f} seconds")
 
+    if 365 in eval_nums:
+        since = time.time()
+        res = binomialModuloPrimeProductSum(
+            n=10 ** 18,
+            k=10 ** 9,
+            n_p=3,
+            p_min=1001,
+            p_max=4999,
+            ps=SimplePrimeSieve(),
+        )
+        print(f"Solution to Project Euler #365 = {res}, calculated in {time.time() - since:.4f} seconds")
+
     print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {362}
+    eval_nums = {365}
     evaluateProjectEulerSolutions351to400(eval_nums)
 
 #num = (1 << 15) - 1
