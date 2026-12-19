@@ -1866,19 +1866,23 @@ def binomialModuloPrimeProductSum(
         val_lst.append((p, binomialModuloPrime(n, k, p)))
     n_val = len(val_lst)
 
-    congruences = [()] * n_p
-    def recur(idx: int=0, i_min: int=0) -> int:
+    #congruences = [()] * n_p
+    def recur(idx: int, i_min: int, cong_curr: tuple[int, int]) -> int:
         if idx == n_p:
             #print(congruences)
-            return solveCoprimeSimultaneousLinearCongruences(congruences, check_coprime=False)[1]
+            return cong_curr[1]
         res = 0
         for i in range(i_min, n_val - (n_p - idx) + 1):
-            if not idx:
-                print(f"i1 = {i} (of {n_val})")
-            congruences[idx] = val_lst[i]
-            res += recur(idx=idx + 1, i_min=i + 1)
+            #if not idx:
+            #    print(f"i1 = {i} (of {n_val})")
+            #congruences[idx] = val_lst[i]
+            res += recur(idx + 1, i + 1, solveCoprimeSimultaneousLinearCongruences([cong_curr, val_lst[i]], check_coprime=False))
         return res
-    return recur(idx=0, i_min=0)
+    res = 0
+    for i in range(n_val - n_p + 1):
+        print(f"i1 = {i} (of {n_val - n_p})")
+        res += recur(1, i + 1, val_lst[i])
+    return res
 
 
 ##############
