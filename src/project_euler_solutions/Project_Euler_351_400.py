@@ -1809,6 +1809,30 @@ def solveCoprimeSimultaneousLinearCongruences(
     congruences: list[tuple[int, int]],
     check_coprime: bool=True,
 ) -> tuple[int, int]:
+    """
+    Calculates the general solution to simultaneous congruences
+    for which the moduli are pairwise coprime.
+
+    Such a general solution is guaranteed to exist as a single
+    congruence modulo the product of the congruence moduli by
+    the Chinese remainder theorem.
+
+    Args:
+        Required positional:
+        congruences (list[tuple[int, int]]):
+
+        Optional named:
+        check_coprime (bool):
+            Default: True
+
+    Raises:
+        ValueError: Raised if the moduli are found not to be
+                pairwise coprime
+        ValueError: _description_
+
+    Returns:
+        tuple[int, int]: _description_
+    """
 
     n_cong = len(congruences)
     if check_coprime:
