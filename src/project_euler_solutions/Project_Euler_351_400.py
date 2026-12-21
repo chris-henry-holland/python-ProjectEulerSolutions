@@ -1811,27 +1811,52 @@ def solveCoprimeSimultaneousLinearCongruences(
 ) -> tuple[int, int]:
     """
     Calculates the general solution to simultaneous congruences
-    for which the moduli are pairwise coprime.
+    for which the moduli are pairwise coprime, where the
+    simultaneous congruences are of the form:
+        x = b (mod m)
+    for integers 
 
     Such a general solution is guaranteed to exist as a single
     congruence modulo the product of the congruence moduli by
-    the Chinese remainder theorem.
+    the Chinese remainder theorem, and this function uses the
+    standard constructive proof of the Chinese remainder theorem
+    to calculate the solution.
 
     Args:
         Required positional:
-        congruences (list[tuple[int, int]]):
+        congruences (list[tuple[int, int]]): List whose elements are
+                2-tuples representing each of the simultaneous
+                congruences, with a 2-tuple's index 0 and index 1
+                elements being integers representing the modulus (m
+                in the above congruence form example) and value (b in
+                the above congruence form example) respectively of
+                the corresponding congruence.
 
         Optional named:
-        check_coprime (bool):
+        check_coprime (bool): If True, the moduli of the congruences
+                given (i.e. the values in index 0 elements of the
+                input argument congruences) are explicitly checked
+                as to whether they are pairwise coprime, with a
+                ValueError exception raised if this is found not to
+                be the case. If False, this explicit check is not
+                performed, although if an inconsistency is detected
+                that is the result of one or more pairs of moduli not
+                being coprime, a ValueError exception will still be
+                raised.
             Default: True
 
     Raises:
         ValueError: Raised if the moduli are found not to be
-                pairwise coprime
-        ValueError: _description_
+                pairwise coprime.
 
     Returns:
-        tuple[int, int]: _description_
+    2-tuple of integers (int), representing the solution to the
+    simultaneous linear congruences, also given in the form:
+        x = b (mod m)
+    where the index 0 and index 1 elements are integers representing
+    the modulus (m in the above congruence form example) and value
+    (b in the above congruence form example) respectively of the
+    general solution to the simultaneous linear congruences.
     """
 
     n_cong = len(congruences)
