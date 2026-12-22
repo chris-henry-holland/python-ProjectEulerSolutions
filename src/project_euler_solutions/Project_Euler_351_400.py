@@ -1884,6 +1884,27 @@ def solveCoprimeSimultaneousLinearCongruences(
         M_curr *= cong[0]
     return (md_cumu[0], res)
 
+def solveSimultaneousLinearCongruences(
+    congruences: list[tuple[int, int]],
+    ps: Optional[SimplePrimeSieve]=None,
+) -> tuple[int, int]:
+
+    congruences2 = []
+    for md, a in congruences:
+        if md == 1: continue
+        for md0, a0 in congruences2:
+            g = gcd(md, md0)
+            if g == 1: continue
+            if a % g != a0 % g:
+                return (0, 0)
+        else:
+            congruences2.append((md, a))
+
+    return solveCoprimeSimultaneousLinearCongruences(
+        congruences2,
+        check_coprime=False,
+    )
+
 def binomialModuloPrimeProduct(
     n: int,
     k: int,
