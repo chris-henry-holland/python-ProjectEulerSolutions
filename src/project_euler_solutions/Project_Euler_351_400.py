@@ -1889,16 +1889,56 @@ def solveSimultaneousLinearCongruences(
     ps: Optional[SimplePrimeSieve]=None,
 ) -> tuple[int, int]:
 
+    if ps is None:
+        ps = PrimeSPFsieve()
+
     congruences2 = []
-    for md, a in congruences:
-        if md == 1: continue
-        for md0, a0 in congruences2:
-            g = gcd(md, md0)
+    free_inds = []
+    for i in congruences:
+        cong = congruences[i]
+        if cong[0] == 1: continue
+        for i0 in range(len(congruences2)):
+            cong0 = congruences2[i0]
+            g = gcd(cong[0], cong0[0])
             if g == 1: continue
-            if a % g != a0 % g:
+            if cong[1] % g != cong0[1] % g:
                 return (0, 0)
+            g_p_facts = ps.primeFactors(g)
+            for p in g_p_facts:
+                exps = [0, 0]
+                mds = [cong[0], cong0[0]]
+                for j in range(2):
+                    while True:
+                        num2, r = divmod(mds[j], p)
+                        if r: break
+                        exps[j] += 1
+                        mds[j] = num2
+                if (exps[0], -cong[0]) > (exps[1], -cong0[0]):
+                    congruences2[i0] = (mds[1], cong0[1] % mds[1])
+                    if mds[1] == 1:
+                        if i0 == len(congruences2) - 1:
+                            congruences2.pop()
+                            while free_inds and -free_inds[0] == len(congruences2) - 1:
+                                free_inds.pop(-1)
+                                congruences2.pop()
+                        else:
+                            heapq.heappush(free_inds, -i0)
+                else:
+                    cong = (mds[0], cong[1] % mds[0])
+                    if cong[0] == 1: break
+            else: continue
+            break
         else:
-            congruences2.append((md, a))
+            if free_inds:
+                congruences2[-heapq.heappop(free_inds)] = cong
+            else: congruences2.append(cong)
+
+        while True:
+            while free_inds and -free_inds[0] == len(congruences2) - 1:
+                free_inds.pop(-1)
+                congruences2.pop()
+            if not free_inds: break
+            congruences2[-heapq.heappop(free_inds)] = congruences2.pop()
 
     return solveCoprimeSimultaneousLinearCongruences(
         congruences2,
