@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 
 from typing import (
-    List,
-    Tuple,
     Optional,
 )
 
@@ -13,7 +11,7 @@ import os
 import time
 
 import numpy as np
-#from PIL import Image
+from PIL import Image
 import scipy.signal as sig
 
 from data_structures.prime_sieves import PrimeSPFsieve, SimplePrimeSieve
@@ -21,7 +19,7 @@ from data_structures.addition_chains import AdditionChainCalculator
 
 from algorithms.number_theory_algorithms import gcd, lcm, isqrt
 
-def addFractions(frac1: Tuple[int, int], frac2: Tuple[int, int]) -> Tuple[int, int]:
+def addFractions(frac1: tuple[int, int], frac2: tuple[int, int]) -> tuple[int, int]:
     """
     Finds the sum of two fractions in lowest terms (i.e. such that
     the numerator and denominator are coprime)
@@ -42,7 +40,7 @@ def addFractions(frac1: Tuple[int, int], frac2: Tuple[int, int]) -> Tuple[int, i
     g = gcd(numer, denom)
     return (numer // g, denom // g)
 
-def multiplyFractions(frac1: Tuple[int, int], frac2: Tuple[int, int]) -> Tuple[int, int]:
+def multiplyFractions(frac1: tuple[int, int], frac2: tuple[int, int]) -> tuple[int, int]:
     """
     Finds the product of two fractions in lowest terms (i.e. such that
     the numerator and denominator are coprime)
@@ -64,8 +62,7 @@ def multiplyFractions(frac1: Tuple[int, int], frac2: Tuple[int, int]) -> Tuple[i
     return (-(frac_prov[0] // g) if neg else (frac_prov[0] // g), frac_prov[1] // g)
 
 # Problem -1
-def ramanujanSummationOfAllMultiples(nums: List[int]=[3, 5]) -> Tuple[int, int]:
-    since = time.time()
+def ramanujanSummationOfAllMultiples(nums: list[int]=[3, 5]) -> tuple[int, int]:
     n_nums = len(nums)
     res = (0, 1)
     for bm in range(1, 1 << n_nums):
@@ -82,11 +79,10 @@ def ramanujanSummationOfAllMultiples(nums: List[int]=[3, 5]) -> Tuple[int, int]:
         contrib = (l if neg else -l, 12)
         #print(l, contrib)
         res = addFractions(res, contrib)
-    print(f"Time taken = {time.time() - since:.4f} seconds")
     return res
 
 # Problem root 13
-def rootExpansionDigits(num: int, n_digs: int, base: int=10) -> List[int]:
+def rootExpansionDigits(num: int, n_digs: int, base: int=10) -> list[int]:
 
     num *= base ** (2 * n_digs)
     num_sqrt = isqrt(num)
@@ -100,11 +96,9 @@ def rootExpansionDigits(num: int, n_digs: int, base: int=10) -> List[int]:
 
 def rootExpansionDigitSum(num: int=13, n_digs: int=1_000, base: int=10) -> int:
     """
-    Solution to Project Euler #root 13
+    Solution to Project Euler root 13
     """
-    since = time.time()
     res = sum(rootExpansionDigits(num, n_digs, base=base))
-    print(f"Time taken = {time.time() - since:.4f} seconds")
     return res
 
 
@@ -158,7 +152,6 @@ def closestCosPiSqrtInteger(abs_n_max: int=1000) -> int:
     The Heegner numbers are:
         1, 2, 3, 7, 11, 19, 43, 67, and 163
     """
-    since = time.time()
     squares = set(i ** 2 for i in range(math.isqrt(abs_n_max) + 1))
     res = (float("inf"), -1)
     for func, filter, mult in ((gmpy2.cos, lambda x: x not in squares, 1), (gmpy2.cosh, lambda x: True, -1)):
@@ -189,13 +182,11 @@ def closestCosPiSqrtInteger(abs_n_max: int=1000) -> int:
             v2 = abs(val - round(val))
             if v2 < res[0]:
                 res = (v2, -i)
-    print(f"Time taken = {time.time() - since:.4f} seconds")
     return res[1]
 
 
 # Problem 18i
 def polynomialPrimeProductRemainder(p_min: int=10 ** 9, p_max: int=11 * 10 ** 8) -> int:
-    since = time.time()
     ps = PrimeSPFsieve(p_max)
     print("found prime sieve")
     poly_func = lambda x: x ** 3 - 3 * x + 4
@@ -225,10 +216,9 @@ def polynomialPrimeProductRemainder(p_min: int=10 ** 9, p_max: int=11 * 10 ** 8)
         #print(f"p = {p}, product = {ans}")
         res += ans
     #print(seen_primes)
-    print(f"Time taken = {time.time() - since:.4f} seconds")
     return res
 
-def integerPlusSquareRootMultiplePower(a: int, b: int, c: int, exp: int, md: Optional[int]=None) -> Tuple[int]:
+def integerPlusSquareRootMultiplePower(a: int, b: int, c: int, exp: int, md: Optional[int]=None) -> tuple[int]:
     """
     Calculates (a + b * sqrt(c)) ** exp in the form (n, m) where:
         (a + b * sqrt(c)) ** exp = n + m * sqrt(c)
@@ -258,31 +248,39 @@ def integerPlusSquareRootMultiplePower(a: int, b: int, c: int, exp: int, md: Opt
         curr = ((pow(curr[0], 2, md) + c * pow(curr[1], 2, md)) % md, (2 * curr[0] * curr[1]) % md)
     return res
 
-def sumOfPolynomialProductRemainders(n_min: int=10 ** 9, n_max: int=11 * 10 ** 8) -> int:
+def sumOfPolynomialProductRemainders(
+    n_min: int=10 ** 9,
+    n_max: int=11 * 10 ** 8,
+    ps: Optional[SimplePrimeSieve]=None,    
+) -> int:
     """
-    Solution to Project Euler Bonus Problem #18i
+    Solution to Project Euler Bonus Problem 18i
     """
-    since = time.time()
-    ps = SimplePrimeSieve()
+    if ps is None:
+        ps = SimplePrimeSieve()
 
-    def primeChecker(num: int) -> bool:
-        res = ps.millerRabinPrimalityTest(num, n_trials=10)
-        # res = ps.isPrime(num, extend_sieve=False, extend_sieve_sqrt=False, use_miller_rabin_screening=True, n_miller_rabin_trials=3)
-        return res
+    def primeTest(num: int) -> bool:
+        return ps.isPrime(
+            num,
+            extend_sieve=False,
+            extend_sieve_sqrt=False,
+            use_miller_rabin_screening=True,
+            n_miller_rabin_trials=10,
+        )
     
     res = 0
     i0 = n_min + (-n_min) % 12
-    for i in range(i0, n_max + 1, 12):
+    for i in range(i0, n_max, 12):
         p1 = i + 1
         if p1 > n_max: break
-        if primeChecker(p1):
+        if primeTest(p1):
             exp = (p1 - 1) // 3
             r_tup1 = integerPlusSquareRootMultiplePower(a=-2, b=1, c=3, exp=exp, md=p1)
             ans = (-18 * r_tup1[1] * (1 - 2 * r_tup1[0])) % p1
             res += ans
         p2 = i + 5
         if p2 > n_max: break
-        if primeChecker(p2):
+        if primeTest(p2):
             exp = (p2 + 1) // 3
             r_tup2 = integerPlusSquareRootMultiplePower(a=-2, b=1, c=3, exp=exp, md=p2)
             ans = (18 * r_tup2[1] * (1 - 2 * r_tup2[0])) % p2
@@ -290,7 +288,6 @@ def sumOfPolynomialProductRemainders(n_min: int=10 ** 9, n_max: int=11 * 10 ** 8
 
     """
     ps = SimplePrimeSieve(n_max)
-    print(f"calculated prime sieve after {time.time() - since:.4f} seconds")
     res = 0
     i0 = bisect.bisect_left(ps.p_lst, n_min)
     for i in range(i0, len(ps.p_lst)):
@@ -313,13 +310,11 @@ def sumOfPolynomialProductRemainders(n_min: int=10 ** 9, n_max: int=11 * 10 ** 8
         #print(f"{p}: {ans}")
         res += ans
     """
-    print(f"Time taken = {time.time() - since:.4f} seconds")
     return res
 
-# Problem Secret
-"""
+# Problem secret
 def loadBlackAndWhitePNGImage(filename: str, relative_to_program_file_directory: bool=False) -> np.ndarray:
-    ""
+    """
         Optional named:
         relative_to_program_file_directory (bool): If True then
                 if doc is specified as a relative path, that
@@ -327,7 +322,7 @@ def loadBlackAndWhitePNGImage(filename: str, relative_to_program_file_directory:
                 the program file, otherwise relative to the
                 current working directory.
             Default: False
-    ""
+    """
     if relative_to_program_file_directory and not filename.startswith("/"):
         filename = os.path.join(os.path.dirname(__file__), filename)
     image_np = np.array(Image.open(filename))
@@ -336,7 +331,30 @@ def loadBlackAndWhitePNGImage(filename: str, relative_to_program_file_directory:
 
     #print(res)
     print(res.shape)
+    print(res.shape[0] * res.shape[1])
     return res
+
+def saveNumpyArrayToGreyscalePNGImage(
+    arr: np.ndarray,
+    filename: str,
+    relative_to_program_file_directory: bool=False,
+) -> None:
+    """
+        Optional named:
+        relative_to_program_file_directory (bool): If True then
+                if doc is specified as a relative path, that
+                path is relative to the directory containing
+                the program file, otherwise relative to the
+                current working directory.
+            Default: False
+    """
+    if relative_to_program_file_directory and not filename.startswith("/"):
+        filename = os.path.join(os.path.dirname(__file__), filename)
+    image_np = np.expand_dims(arr, axis=2)
+    image_np = np.broadcast_to(image_np, tuple([*arr.shape, 3]))
+    image = Image.fromarray(image_np)
+    image.save(filename)
+    return
 
 def repeatedAdjacentConvolutions(arr: np.ndarray, n_convolutions: int, md: Optional[int]=None) -> np.ndarray:
     pattern = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]], dtype=int)
@@ -368,35 +386,131 @@ def repeatedAdjacentConvolutions(arr: np.ndarray, n_convolutions: int, md: Optio
             print(arr2[-4:,-4:])
     return arr2
 
-def repeatedAdjacentConvolutionsLoadedImage(n_convolutions: int=10 ** 12, in_filename: str="bonus_secret_statement.png", out_filename: str="bonus_secret_statement_decoded.png", relative_to_program_file_directory: bool=True, md: Optional[int]=7) -> np.ndarray:
-    
-    since = time.time()
-    arr = loadBlackAndWhitePNGImage(in_filename, relative_to_program_file_directory=relative_to_program_file_directory)
-    res = repeatedAdjacentConvolutions(arr, n_convolutions, md=md)
-    print(f"Time taken = {time.time() - since:.4f} seconds")
+def orthogonalWrappedConvolution(
+    arr: np.ndarray,
+    dists: tuple[int, int],
+    md: Optional[int]=None,
+) -> np.ndarray:
+    shape = arr.shape
+    arr2 = arr % md if md is not None or np.any(arr >= md | arr < 0) else arr
+    dists2 = [x % y for x, y in zip(dists, shape)]
+    if dists2[0]:
+        res = np.concatenate((arr2[-dists2[0]:, :], arr2[:-dists2[0], :]), axis=0)
+        res += np.concatenate((arr2[dists2[0]:, :], arr2[:dists2[0], :]), axis=0)
+    else:
+        res = (arr * 2)
+    if md is not None: res %= md
+    if dists2[1]:
+        res += np.concatenate((arr2[:, -dists2[1]:], arr2[:, :-dists2[1]]), axis=1)
+        if md is not None: res %= md
+        res += np.concatenate((arr2[:, dists2[1]:], arr2[:, :dists2[1]]), axis=1)
+    else:
+        res += (arr * 2)
+    if md is not None: res %= md
     return res
-"""
-if __name__ == "__main__":
-    to_evaluate = {"secret"}
 
-    if not to_evaluate or "-1" in to_evaluate:
+def repeatedAdjacentWrappedConvolutionsPrimeModulus(
+    arr: np.ndarray,
+    n_convolutions: int,
+    p_md: int,
+) -> np.ndarray:
+    shp = arr.shape
+    res = arr[:, :]
+    dists = [1, 1]
+    num = n_convolutions
+    print(num)
+    while num:
+        num, d = divmod(num, p_md)
+        print(f"num = {num}, d = {d}")
+        #if not d: continue
+        for _ in range(d):
+            res = orthogonalWrappedConvolution(res, dists, p_md)
+        dists = [(x * p_md) % y for x, y in zip(dists, shp)]
+    return res
+
+
+    
+
+def repeatedAdjacentConvolutionsLoadedImage(
+    n_convolutions: int=10 ** 12,
+    in_filename: str="../project_euler_problem_data_files/bonus_secret_statement.png",
+    out_filename: str="../project_euler_problem_data_files/bonus_secret_statement_decoded.png",
+    relative_to_program_file_directory: bool=True,
+    p_md: int=7,
+    normalise: bool=True,
+) -> np.ndarray:
+    """
+    Solution to Project Euler Bonus Problem secret
+    """
+    arr = loadBlackAndWhitePNGImage(in_filename, relative_to_program_file_directory=relative_to_program_file_directory)
+    arr_set = set()
+    for num in np.ravel(arr): arr_set.add(num)
+    print(len(arr_set))
+    res = repeatedAdjacentWrappedConvolutionsPrimeModulus(
+        arr,
+        n_convolutions,
+        p_md,
+    )
+    if normalise:
+        mult = 255 // (p_md - 1)
+        image = res * mult
+    else: image = res
+    saveNumpyArrayToGreyscalePNGImage(
+        image,
+        out_filename,
+        relative_to_program_file_directory=True,
+    )
+    return res
+
+##############
+
+project_euler_strs = {
+    "-1",
+    "root_13",
+    "heegner",
+    "18i",
+    "secret",
+}
+
+def evaluateProjectEulerSolutionsBonus(eval_strs: Optional[set[str]]=None) -> None:
+    if not eval_strs:
+        eval_strs = set(project_euler_strs)
+    since0 = time.time()
+
+    if "-1" in eval_strs:
+        since = time.time()
         res = ramanujanSummationOfAllMultiples(nums=[3, 5])
-        print(f"Solution to Project Euler #-1 = {res}")
+        print(f"Solution to Project Euler Bonus Problem -1 = {res}, calculated in {time.time() - since:.4f} seconds")
 
-    if not to_evaluate or "root_13" in to_evaluate:
+    if "root_13" in eval_strs:
+        since = time.time()
         res = rootExpansionDigitSum(num=13, n_digs=1_000, base=10)
-        print(f"Solution to Project Euler #root 13 = {res}")
+        print(f"Solution to Project Euler Bonus Problem root 13 = {res}, calculated in {time.time() - since:.4f} seconds")
 
-    if not to_evaluate or "heegner" in to_evaluate:
+    if "heegner" in eval_strs:
+        since = time.time()
         res = closestCosPiSqrtInteger(abs_n_max=1000)
-        print(f"Solution to Project Euler #heegner = {res}")
+        print(f"Solution to Project Euler Bonus Problem heegner = {res}, calculated in {time.time() - since:.4f} seconds")
 
-    if not to_evaluate or "18i" in to_evaluate:
+    if "18i" in eval_strs:
+        since = time.time()
         res = sumOfPolynomialProductRemainders(n_min=10 ** 9, n_max=11 * 10 ** 8)
-        print(f"Solution to Project Euler #18i = {res}")
+        print(f"Solution to Project Euler Bonus Problem 18i = {res}, calculated in {time.time() - since:.4f} seconds")
 
-    """
-    if not to_evaluate or "secret" in to_evaluate:
-        res = repeatedAdjacentConvolutionsLoadedImage(n_convolutions=10 ** 12, in_filename="bonus_secret_statement.png", out_filename="bonus_secret_statement_decoded.png", relative_to_program_file_directory=True, md=7)
-        print(f"Solution to Project Euler #secret = {res}")
-    """
+    if "secret" in eval_strs:
+        since = time.time()
+        res = repeatedAdjacentConvolutionsLoadedImage(
+            n_convolutions=10 ** 12,
+            in_filename="../project_euler_problem_data_files/bonus_secret_statement.png",
+            out_filename="../project_euler_problem_data_files/bonus_secret_statement_decoded.png",
+            relative_to_program_file_directory=True,
+            p_md=7,
+            normalise=True,
+        )
+        print(f"Solution to Project Euler Bonus Problem secret = {res}, calculated in {time.time() - since:.4f} seconds")
+
+    print(f"Total time taken = {time.time() - since0:.4f} seconds")
+
+if __name__ == "__main__":
+    eval_strs = {"secret"}
+    evaluateProjectEulerSolutionsBonus(eval_strs=eval_strs)
