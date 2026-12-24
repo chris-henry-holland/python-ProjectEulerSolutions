@@ -14,57 +14,16 @@ import numpy as np
 from PIL import Image
 import scipy.signal as sig
 
-from data_structures.prime_sieves import PrimeSPFsieve, SimplePrimeSieve
 from data_structures.addition_chains import AdditionChainCalculator
+from data_structures.fractions import CustomFraction
+from data_structures.prime_sieves import PrimeSPFsieve, SimplePrimeSieve
 
 from algorithms.number_theory_algorithms import gcd, lcm, isqrt
-
-def addFractions(frac1: tuple[int, int], frac2: tuple[int, int]) -> tuple[int, int]:
-    """
-    Finds the sum of two fractions in lowest terms (i.e. such that
-    the numerator and denominator are coprime)
-
-    Args:
-        frac1 (2-tuple of ints): The first of the fractions to sum,
-                in the form (numerator, denominator)
-        frac2 (2-tuple of ints): The second of the fractions to sum,
-                in the form (numerator, denominator)
-    
-    Returns:
-    2-tuple of ints giving the sum of frac1 and frac2 in the form (numerator,
-    denominator). If the result is negative then the numerator is negative
-    and the denominator positive.
-    """
-    denom = lcm(abs(frac1[1]), abs(frac2[1]))
-    numer = (frac1[0] * denom // frac1[1]) + (frac2[0] * denom // frac2[1])
-    g = gcd(numer, denom)
-    return (numer // g, denom // g)
-
-def multiplyFractions(frac1: tuple[int, int], frac2: tuple[int, int]) -> tuple[int, int]:
-    """
-    Finds the product of two fractions in lowest terms (i.e. such that
-    the numerator and denominator are coprime)
-
-    Args:
-        frac1 (2-tuple of ints): The first of the fractions to multiply,
-                in the form (numerator, denominator)
-        frac2 (2-tuple of ints): The second of the fractions to multiply,
-                in the form (numerator, denominator)
-    
-    Returns:
-    2-tuple of ints giving the product of frac1 and frac2 in the form (numerator,
-    denominator). If the result is negative then the numerator is negative
-    and the denominator positive.
-    """
-    neg = (frac1[1] < 0) ^ (frac1[1] < 0) ^ (frac2[0] < 0) ^ (frac2[1] < 0)
-    frac_prov = (abs(frac1[0] * frac2[0]), abs(frac1[1] * frac2[1]))
-    g = gcd(frac_prov[0], frac_prov[1])
-    return (-(frac_prov[0] // g) if neg else (frac_prov[0] // g), frac_prov[1] // g)
 
 # Problem -1
 def ramanujanSummationOfAllMultiples(nums: list[int]=[3, 5]) -> tuple[int, int]:
     n_nums = len(nums)
-    res = (0, 1)
+    res = CustomFraction(0, 1)
     for bm in range(1, 1 << n_nums):
         neg = True
         bm2 = bm
@@ -76,9 +35,9 @@ def ramanujanSummationOfAllMultiples(nums: list[int]=[3, 5]) -> tuple[int, int]:
                 l = lcm(l, nums[i])
             bm2 >>= 1
             i += 1
-        contrib = (l if neg else -l, 12)
+        contrib = CustomFraction(l if neg else -l, 12)
         #print(l, contrib)
-        res = addFractions(res, contrib)
+        res += contrib
     return res
 
 # Problem root 13
@@ -186,9 +145,14 @@ def closestCosPiSqrtInteger(abs_n_max: int=1000) -> int:
 
 
 # Problem 18i
-def polynomialPrimeProductRemainder(p_min: int=10 ** 9, p_max: int=11 * 10 ** 8) -> int:
-    ps = PrimeSPFsieve(p_max)
-    print("found prime sieve")
+def polynomialPrimeProductRemainder(
+    p_min: int=10 ** 9,
+    p_max: int=11 * 10 ** 8,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
+    if ps is None:
+        ps = PrimeSPFsieve()
+    #print("found prime sieve")
     poly_func = lambda x: x ** 3 - 3 * x + 4
     res = 0
     p_i_mn = bisect.bisect_left(ps.p_lst, p_min)
@@ -313,7 +277,7 @@ def sumOfPolynomialProductRemainders(
     return res
 
 # Problem secret
-def loadBlackAndWhitePNGImage(filename: str, relative_to_program_file_directory: bool=False) -> np.ndarray:
+def loadGreyscalePNGImage(filename: str, relative_to_program_file_directory: bool=False) -> np.ndarray:
     """
         Optional named:
         relative_to_program_file_directory (bool): If True then
@@ -330,8 +294,8 @@ def loadBlackAndWhitePNGImage(filename: str, relative_to_program_file_directory:
     res = image_np[:, :, 0]
 
     #print(res)
-    print(res.shape)
-    print(res.shape[0] * res.shape[1])
+    #print(res.shape)
+    #print(res.shape[0] * res.shape[1])
     return res
 
 def saveNumpyArrayToGreyscalePNGImage(
@@ -418,10 +382,10 @@ def repeatedAdjacentWrappedConvolutionsPrimeModulus(
     res = arr[:, :]
     dists = [1, 1]
     num = n_convolutions
-    print(num)
+    #print(num)
     while num:
         num, d = divmod(num, p_md)
-        print(f"num = {num}, d = {d}")
+        #print(f"num = {num}, d = {d}")
         #if not d: continue
         for _ in range(d):
             res = orthogonalWrappedConvolution(res, dists, p_md)
@@ -434,7 +398,7 @@ def repeatedAdjacentWrappedConvolutionsPrimeModulus(
 def repeatedAdjacentConvolutionsLoadedImage(
     n_convolutions: int=10 ** 12,
     in_filename: str="../project_euler_problem_data_files/bonus_secret_statement.png",
-    out_filename: str="../project_euler_problem_data_files/bonus_secret_statement_decoded.png",
+    out_filename: str="../project_euler_problem_output_files/bonus_secret_decoded.png",
     relative_to_program_file_directory: bool=True,
     p_md: int=7,
     normalise: bool=True,
@@ -442,10 +406,10 @@ def repeatedAdjacentConvolutionsLoadedImage(
     """
     Solution to Project Euler Bonus Problem secret
     """
-    arr = loadBlackAndWhitePNGImage(in_filename, relative_to_program_file_directory=relative_to_program_file_directory)
+    arr = loadGreyscalePNGImage(in_filename, relative_to_program_file_directory=relative_to_program_file_directory)
     arr_set = set()
     for num in np.ravel(arr): arr_set.add(num)
-    print(len(arr_set))
+    #print(len(arr_set))
     res = repeatedAdjacentWrappedConvolutionsPrimeModulus(
         arr,
         n_convolutions,
@@ -502,7 +466,7 @@ def evaluateProjectEulerSolutionsBonus(eval_strs: Optional[set[str]]=None) -> No
         res = repeatedAdjacentConvolutionsLoadedImage(
             n_convolutions=10 ** 12,
             in_filename="../project_euler_problem_data_files/bonus_secret_statement.png",
-            out_filename="../project_euler_problem_data_files/bonus_secret_statement_decoded.png",
+            out_filename="../project_euler_problem_output_files/bonus_secret_decoded.png",
             relative_to_program_file_directory=True,
             p_md=7,
             normalise=True,
