@@ -1744,6 +1744,11 @@ def squareFreeFactorsCountFromPrimeFactorisationPowers(
     pows0 = []
     for exp, f in enumerate(power_freqs, start=1):
         pows0.extend([exp] * f)
+    remain_bm = (1 << len(pows0)) - 1
+
+    def recur(prev_bm: int, remain_bm: int) -> int:
+        pass
+
     return 0
 
 def squareFreeFactorsCountSum(
@@ -2088,7 +2093,7 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
         since = time.time()
         res = squareFreeFactorsCountSum(
             mn=2,
-            mx=10 ** 8,
+            mx=10 ** 5,
             ps=PrimeSPFsieve(),
         )
         print(f"Solution to Project Euler #362 = {res}, calculated in {time.time() - since:.4f} seconds")
@@ -2108,7 +2113,7 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
     print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {365}
+    eval_nums = {362}
     evaluateProjectEulerSolutions351to400(eval_nums)
 
 #num = (1 << 15) - 1
