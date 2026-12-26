@@ -1745,11 +1745,56 @@ def squareFreeFactorsCountFromPrimeFactorisationPowers(
     for exp, f in enumerate(power_freqs, start=1):
         pows0.extend([exp] * f)
     remain_bm = (1 << len(pows0)) - 1
+    print(f"pows0 = {pows0}")
+    #curr_bm = []
 
+    #memo = {}
     def recur(prev_bm: int, remain_bm: int) -> int:
-        pass
+        #print(f"prev_bm = {format(prev_bm, 'b')}, remain_bm = {format(remain_bm, 'b')}, pows0 = {pows0}")
+        if not remain_bm:
+            #print(f"bms = {[format(x, 'b') for x in curr_bm]}")
+            return 1
+        elif remain_bm.bit_length() > prev_bm.bit_length():
+            return 0
+        #print("hi")
+        # Calculating the largest sub-bitmask of remain_bm whose value as an
+        # integer does not exceed prev_bm
+        bm0 = prev_bm
+        d = prev_bm & ~remain_bm
+        if d:
+            idx = d.bit_length() - 1
+            bm3 = (1 << idx) - 1
+            bm0 &= ~((bm3 << 1) | 1)
+            bm0 |= bm3 & remain_bm
+        #print(f"bm0 = {bm0}")
+        res = 0
+        while bm0:
+            #print(f"bm0 = {bm0}")
+            remain_bm2 = remain_bm
+            #curr_bm.append(bm0)
+            bm2 = bm0
+            while bm2:
+                #print(f"bm2 = {bm2}")
+                bm3 = bm2 & (-bm2)
+                idx = bm3.bit_length() - 1
+                pows0[idx] -= 1
+                if not pows0[idx]:
+                    remain_bm2 ^= bm3
+                bm2 ^= bm3
+            res += recur(bm0, remain_bm2)
+            bm2 = bm0
+            while bm2:
+                bm3 = bm2 & (-bm2)
+                idx = bm3.bit_length() - 1
+                pows0[idx] += 1
+                bm2 ^= bm3
+            bm0 = (bm0 - 1) & remain_bm
+            #curr_bm.pop()
+        #print("returning")
+        return res
 
-    return 0
+    res = recur(remain_bm, remain_bm)
+    return res
 
 def squareFreeFactorsCountSum(
     mn: int=2,
@@ -1765,6 +1810,7 @@ def squareFreeFactorsCountSum(
     pow_ff = {}
     res = 0
     for num in range(mn, mx + 1):
+        #print(f"num = {num}")
         if not num % 10 ** 5:
             print(f"num = {num}")
         pf = ps.primeFactorisation(num)
@@ -1778,6 +1824,7 @@ def squareFreeFactorsCountSum(
             pow_ff[freqs_tup] += 1
             continue
         cnt = squareFreeFactorsCountFromPrimeFactorisationPowers(freqs)
+        print(f"count for {num} (power frequencies {freqs}) = {cnt}")
         seen_pow_freqs[freqs_tup] = cnt
         pow_ff[freqs_tup] = 1
         res += cnt
@@ -2093,7 +2140,7 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
         since = time.time()
         res = squareFreeFactorsCountSum(
             mn=2,
-            mx=10 ** 5,
+            mx=10 ** 7,
             ps=PrimeSPFsieve(),
         )
         print(f"Solution to Project Euler #362 = {res}, calculated in {time.time() - since:.4f} seconds")
