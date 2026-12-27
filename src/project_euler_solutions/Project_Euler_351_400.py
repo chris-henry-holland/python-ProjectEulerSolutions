@@ -1832,7 +1832,50 @@ def squareFreeFactorsCountSum(
     #print(seen_pow_freqs)
     print(len(seen_pow_freqs))
     return res
+
+# Problem 364
+def seatingOrderCount(
+    n_seats: int=10 ** 6,
+    ends_free: bool=True,
+    res_md: Optional[int]=10 ** 9 + 7,
+) -> int:
+    """
+    Solution to Project Euler #364
+    """
+    if n_seats < 0: return 0
+    if n_seats <= 2: return max(1, n_seats) % res_md
+    if n_seats == 3: return 2 << ends_free
+    modAdd = (lambda x, y: x + y) if res_md is None else (lambda x, y: (x + y) % res_md)
+    modMul = (lambda x, y: x * y) if res_md is None else (lambda x, y: (x * y) % res_md)
     
+    q = deque()
+    if ends_free:
+        q.append([[], [{1: 1}]])
+        q.append([[{1: 1}], []])
+        q.append([[], [{2: 1}]])
+    else:
+        q.append([[]])
+        q.append([[{1: 1}]])
+        q.append([[{}, {1: 1}]])
+
+    for _ in range(4, n_seats):
+        curr = []
+        three_back = q.popleft()
+        for start_filled in range(ends_free + 1):
+            curr.append([{} for _ in range(max(len(three_back[start_filled]) + 1, len(q[0][start_filled])))])
+            for n_two_space, n_seated_dict in enumerate(three_back[start_filled]):
+                curr[-1][n_two_space + 1] = {x + 1: y for x, y in n_seated_dict.items()}
+            for n_two_space, n_seated_dict in enumerate(q[0][start_filled]):
+                curr[-1][n_two_space] = {x + 1: addMod(curr[-1][n_two_space].get(x + 1, 0), y) for x, y in n_seated_dict.items()}
+            
+        q.append(curr)
+
+    if ends_free:
+        pass
+    else:
+        pass
+
+
 # Problem 365
 def binomialModuloPrime(
     n: int,
