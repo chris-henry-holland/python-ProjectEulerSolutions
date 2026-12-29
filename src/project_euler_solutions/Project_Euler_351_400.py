@@ -1869,9 +1869,27 @@ def seatingOrderCount(
                 curr[-1][n_two_space] = {x + 1: modAdd(curr[-1][n_two_space].get(x + 1, 0), y) for x, y in n_seated_dict.items()}
         q.append(curr)
 
-    if not ends_free:
-        q.append([[]])
+    #if not ends_free:
+    #    q.append([[]])
 
+    fact_lst = [1, 1]
+    def getFactorial(m: int) -> int:
+        for num in range(len(fact_lst), m + 1):
+            fact_lst.append(modMul(fact_lst[-1], num))
+        return fact_lst[m]
+
+    res = 0
+    if ends_free:
+        for n_2gaps, n_filled_dicts in enumerate(q.pop()):
+            ans = 0
+            for n_filled_dict in n_filled_dicts:
+                for n_filled, cnt in n_filled_dict.items():
+                    n_1gaps = n_seats - n_filled - (n_2gaps << 1)
+                    ans = modAdd(ans, modMul(cnt, getFactorial(n_1gaps + n_2gaps)))
+            res = modAdd(res, modMul(ans, modMul(pow(2, n_2gaps, res_md), getFactorial(n_2gaps))))
+    else:
+        pass
+    return res
 
 # Problem 365
 def binomialModuloPrime(
@@ -2185,6 +2203,16 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
         )
         print(f"Solution to Project Euler #362 = {res}, calculated in {time.time() - since:.4f} seconds")
 
+
+    if 364 in eval_nums:
+        since = time.time()
+        res = seatingOrderCount(
+            n_seats=10,
+            ends_free=True,
+            res_md=10 ** 9 + 7,
+        )
+        print(f"Solution to Project Euler #364 = {res}, calculated in {time.time() - since:.4f} seconds")
+
     if 365 in eval_nums:
         since = time.time()
         res = binomialModuloPrimeProductSum(
@@ -2200,7 +2228,7 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
     print(f"Total time taken = {time.time() - since0:.4f} seconds")
 
 if __name__ == "__main__":
-    eval_nums = {362}
+    eval_nums = {364}
     evaluateProjectEulerSolutions351to400(eval_nums)
 
 #num = (1 << 15) - 1
