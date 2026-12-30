@@ -1837,7 +1837,7 @@ def squareFreeFactorsCountSum(
 def seatingOrderCount(
     n_seats: int=10 ** 6,
     ends_free: bool=True,
-    res_md: Optional[int]=10 ** 9 + 7,
+    res_md: Optional[int]=10 ** 8 + 7,
 ) -> int:
     """
     Solution to Project Euler #364
@@ -1857,8 +1857,9 @@ def seatingOrderCount(
         q.append([[]])
         q.append([[{1: 1}]])
         q.append([[{}, {1: 1}]])
-
-    for _ in range(4, n_seats + ends_free):
+    #print(q)
+    for seat_num in range(4, n_seats + ends_free):
+        #print(seat_num)
         curr = []
         three_back = q.popleft()
         for start_filled in range(ends_free + 1):
@@ -1868,7 +1869,7 @@ def seatingOrderCount(
             for n_two_space, n_seated_dict in enumerate(q[0][start_filled]):
                 curr[-1][n_two_space] = {x + 1: modAdd(curr[-1][n_two_space].get(x + 1, 0), y) for x, y in n_seated_dict.items()}
         q.append(curr)
-
+    #print(q)
     #if not ends_free:
     #    q.append([[]])
 
@@ -1880,13 +1881,37 @@ def seatingOrderCount(
 
     res = 0
     if ends_free:
-        for n_2gaps, n_filled_dicts in enumerate(q.pop()):
+        filled_lsts = q.pop()
+        for n_2gaps, filled_dict in enumerate(filled_lsts[0]):
             ans = 0
-            for n_filled_dict in n_filled_dicts:
-                for n_filled, cnt in n_filled_dict.items():
-                    n_1gaps = n_seats - n_filled - (n_2gaps << 1)
-                    ans = modAdd(ans, modMul(cnt, getFactorial(n_1gaps + n_2gaps)))
+            for n_filled, cnt in filled_dict.items():
+                n_1gaps = n_seats - n_filled - (n_2gaps << 1) - 1
+                ans = modAdd(ans, modMul(modMul(cnt, getFactorial(n_1gaps + n_2gaps)), getFactorial(n_filled)))
+            res = modAdd(res, modMul(ans, modMul(pow(2, n_2gaps, res_md), getFactorial(n_2gaps + 1))))
+        #print(res)
+        for n_2gaps, filled_dict in enumerate(filled_lsts[1]):
+            ans = 0
+            for n_filled, cnt in filled_dict.items():
+                n_1gaps = n_seats - n_filled - (n_2gaps << 1)
+                ans = modAdd(ans, modMul(modMul(cnt, getFactorial(n_1gaps + n_2gaps)), getFactorial(n_filled)))
             res = modAdd(res, modMul(ans, modMul(pow(2, n_2gaps, res_md), getFactorial(n_2gaps))))
+        #print(res)
+        filled_lsts = q.pop()
+        for n_2gaps, filled_dict in enumerate(filled_lsts[0]):
+            ans = 0
+            for n_filled, cnt in filled_dict.items():
+                n_1gaps = n_seats - n_filled - (n_2gaps << 1) - 2
+                #print(f"n_filled = {n_filled}, n_1gaps = {n_1gaps}, n_2gaps = {n_2gaps}")
+                ans = modAdd(ans, modMul(modMul(cnt, getFactorial(n_1gaps + n_2gaps)), getFactorial(n_filled)))
+            res = modAdd(res, modMul(ans, modMul(pow(2, n_2gaps, res_md), getFactorial(n_2gaps + 2))))
+        #print(res)
+        for n_2gaps, filled_dict in enumerate(filled_lsts[1]):
+            ans = 0
+            for n_filled, cnt in filled_dict.items():
+                n_1gaps = n_seats - n_filled - (n_2gaps << 1) - 1
+                ans = modAdd(ans, modMul(modMul(cnt, getFactorial(n_1gaps + n_2gaps)), getFactorial(n_filled)))
+            res = modAdd(res, modMul(ans, modMul(pow(2, n_2gaps, res_md), getFactorial(n_2gaps + 1))))
+        #print(res)
     else:
         pass
     return res
@@ -2207,9 +2232,9 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
     if 364 in eval_nums:
         since = time.time()
         res = seatingOrderCount(
-            n_seats=10,
+            n_seats=10 ** 4,
             ends_free=True,
-            res_md=10 ** 9 + 7,
+            res_md=10 ** 8 + 7,
         )
         print(f"Solution to Project Euler #364 = {res}, calculated in {time.time() - since:.4f} seconds")
 
