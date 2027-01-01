@@ -1834,14 +1834,11 @@ def squareFreeFactorsCountSum(
     return res
 
 # Problem 364
-def seatingOrderCount(
+def seatingOrderCountDynamicProgramming(
     n_seats: int=10 ** 6,
     ends_free: bool=True,
     res_md: Optional[int]=10 ** 8 + 7,
 ) -> int:
-    """
-    Solution to Project Euler #364
-    """
     if n_seats < 0: return 0
     if n_seats <= 2: return max(1, n_seats) % res_md
     if n_seats == 3: return (2 << ends_free) % res_md
@@ -1914,6 +1911,66 @@ def seatingOrderCount(
         #print(res)
     else:
         pass
+    return res
+
+def seatingOrderCount(
+    n_seats: int=10 ** 6,
+    ends_free: bool=True,
+    res_md: Optional[int]=10 ** 8 + 7,
+    ps: Optional[SimplePrimeSieve]=None,
+) -> int:
+    """
+    Solution to Project Euler #364
+    """
+    # tot = 2 * n2 + n1 + (n1 + n2 + 1) = 3 * n2 + 2 * n1 + 1
+    # n1 = (tot - 3 * n2 - 1) / 2
+
+    if n_seats < 0: return 0
+    if n_seats <= 2: return max(1, n_seats) % res_md
+    #if n_seats == 3: return (2 << ends_free) % res_md
+    modAdd = (lambda x, y: x + y) if res_md is None else (lambda x, y: (x + y) % res_md)
+    modMul = (lambda x, y: x * y) if res_md is None else (lambda x, y: (x * y) % res_md)
+    #sub = (not ends_free) << 1
+    res = 0
+
+    fact_lst = [1, 1]
+    def getFactorial(m: int) -> int:
+        for num in range(len(fact_lst), m + 1):
+            fact_lst.append(modMul(fact_lst[-1], num))
+        return fact_lst[m]
+
+    if ps is None:
+        ps = PrimeSPFsieve()
+    def factorialRatio(n: int, k: int) -> int:
+        res = 1
+        if k < 0 or k > n: return -1
+        for p in ps.primeGenerator(p_max=n):
+            cnt = 0
+            m = n // p
+            while m:
+                #print("hi")
+                cnt += m
+                m //= p
+            m = k // p
+            while m:
+                cnt -= m
+                m //= p
+            #dprint(f"n = {n}, k = {k}, p = {p}, m = {m}")
+            if cnt:
+                res = modMul(res, pow(p, cnt, res_md))
+        return res
+
+    if ends_free:
+        for n_ends, mult in [(0, 1), (1, 2), (2, 1)]:
+            #print(f"n_ends = {n_ends}")
+            tot = n_seats - n_ends
+            for n2 in range(1 - (tot & 1), ((tot - 1) // 3) + 1, 2):
+                if not ((n2 >> 1) % (10 ** 3)):
+                    print(f"n_ends = {n_ends}, n2 = {n2} (of {((tot - 1) // 3)})")
+                n1 = (tot - 3 * n2 - 1) >> 1
+                ans = modMul(modMul(mult, pow(2, n2, res_md)), modMul(modMul(getFactorial(n1 + n2), getFactorial(n1 + n2 + 1)), modMul(factorialRatio(n1 + n2, n1), modMul(n2 + 1 if n_ends >= 1 else 1, n2 + 2 if n_ends >= 2 else 1))))
+                #print(f"n_ends = {n_ends}, n2 = {n2}, n1 = {n1}, n_seated = {n1 + n2 + 1}, factorial ratio = {factorialRatio(n1 + n2, n1)}, ans = {ans}")
+                res = modAdd(res, ans)
     return res
 
 # Problem 365
@@ -2232,7 +2289,7 @@ def evaluateProjectEulerSolutions351to400(eval_nums: Optional[Set[int]]=None) ->
     if 364 in eval_nums:
         since = time.time()
         res = seatingOrderCount(
-            n_seats=10 ** 4,
+            n_seats=10 ** 6,
             ends_free=True,
             res_md=10 ** 8 + 7,
         )
