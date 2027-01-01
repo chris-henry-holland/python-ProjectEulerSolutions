@@ -1939,9 +1939,27 @@ def seatingOrderCount(
             fact_lst.append(modMul(fact_lst[-1], num))
         return fact_lst[m]
 
+    fact_inv_lst = [1, 1]
+    def getFactorialInverseModuloPrime(m: int) -> int:
+        if m < len(fact_inv_lst):
+            if fact_inv_lst[m] is not None:
+                return fact_inv_lst[m]
+            lft, rgt = m, len(fact_inv_lst) - 1
+            while lft < rgt:
+                mid = rgt - ((rgt - lft) >> 1)
+                if fact_inv_lst[mid] is None:
+                    lft = mid
+                else: rgt = mid - 1
+            for m_ in range(lft, m - 1, -1):
+                fact_inv_lst[m_] = modMul(fact_inv_lst[m_ + 1], m_ + 1)
+        else:
+            fact_inv_lst.extend([None] * (m - len(fact_inv_lst)))
+            fact_inv_lst.append(pow(getFactorial(m), res_md - 2, res_md))
+        return fact_inv_lst[m]
+
     if ps is None:
         ps = PrimeSPFsieve()
-    def factorialRatio(n: int, k: int) -> int:
+    def factorialRatioModulo(n: int, k: int) -> int:
         res = 1
         if k < 0 or k > n: return -1
         for p in ps.primeGenerator(p_max=n):
@@ -1959,6 +1977,30 @@ def seatingOrderCount(
             if cnt:
                 res = modMul(res, pow(p, cnt, res_md))
         return res
+
+    def factorialRatioModuloPrime(n: int, k: int) -> int:
+        return modMul(getFactorial(n), getFactorialInverseModuloPrime(k))
+    
+    def factorialRatioAbsolute(n: int, k: int) -> int:
+        res = 1
+        if k < 0 or k > n: return -1
+        for p in ps.primeGenerator(p_max=n):
+            cnt = 0
+            m = n // p
+            while m:
+                #print("hi")
+                cnt += m
+                m //= p
+            m = k // p
+            while m:
+                cnt -= m
+                m //= p
+            #dprint(f"n = {n}, k = {k}, p = {p}, m = {m}")
+            if cnt:
+                res *= pow(p, cnt)
+        return res
+
+    factorialRatio = factorialRatioAbsolute if res_md is None else (factorialRatioModuloPrime if ps.isPrime(res_md) else factorialRatioModulo)
 
     if ends_free:
         for n_ends, mult in [(0, 1), (1, 2), (2, 1)]:
